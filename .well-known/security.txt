@@ -10,10 +10,14 @@ Contact: https://bugbounty.compass-security.com/bug-bounties/dfx-bug-bounty
 
 Policy: https://bugbounty.compass-security.com/bug-bounties/dfx-bug-bounty
 
-Expires: 2026-12-20T00:00:00.000Z
+Expires: 2027-11-30T00:00:00.000Z
 
 Preferred-Languages: en, de
 
+Canonical: https://dfx.swiss/.well-known/security.txt
+Canonical: https://api.dfx.swiss/.well-known/security.txt
+Canonical: https://app.dfx.swiss/.well-known/security.txt
+
 # Note
 
-It was decided to allow integration of DFX.swiss into external pages to support decentralization and cross-domain embedding. While aware of potential security risks (e.g., clickjacking), this model was chosen deliberately. Users are responsible for verifying transaction data, especially with non-open-source integrations.
+# It was decided to allow integration of DFX.swiss into external pages to support decentralization and cross-domain embedding. While aware of potential security risks (e.g., clickjacking), this model was chosen deliberately. Users are responsible for verifying transaction data, especially with non-open-source integrations.
