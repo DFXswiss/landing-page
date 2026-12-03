@@ -2,13 +2,15 @@
 
 # DFX.swiss Support Team
 
-Contact: https://services.dfx.swiss/support
+Contact: https://app.dfx.swiss/support
 
 # For vulnerability reports please contact the Compass Security Bug Bounty Team
 
 Contact: https://bugbounty.compass-security.com/bug-bounties/dfx-bug-bounty
 
-Policy: https://bugbounty.compass-security.com/bug-bounties/dfx-bug-bounty
+# Scope, rewards and rules of the DFX.swiss bug bounty program
+
+Policy: https://github.com/DFXswiss/.github/blob/main/SECURITY.md
 
 Expires: 2027-11-30T00:00:00.000Z
 
