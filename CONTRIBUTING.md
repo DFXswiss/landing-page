@@ -67,7 +67,9 @@ Both run on every pull request and on pushes to `develop`/`main`, on
 GitHub-hosted runners only, with a read-only token and no secrets (also for
 pull requests from forks). Each run, waiting included, stays under ten minutes:
 both jobs have `timeout-minutes: 8`, and a new commit of a pull request cancels
-its older run. Make a slow job faster instead of raising the limit. The deploy
+its older run. Inside the Screenshots limit, the Playwright step has a limit of
+6 minutes and the report upload, which runs only after a failed step, one of
+1 minute. Make a slow job faster instead of raising the limit. The deploy
 and auto-PR workflows run only on pushes (and by hand), never for a pull
 request; their limits are 5 minutes (deploys) and 4 minutes (auto PRs, which
 may wait behind their own previous run).
