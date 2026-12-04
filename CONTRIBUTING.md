@@ -63,7 +63,14 @@ pinned container (see below).
 - **Screenshots** (`.github/workflows/visual.yml`) — the visual gate, in the
   pinned Playwright container.
 
-Both run on every pull request and on pushes to `develop`/`main`.
+Both run on every pull request and on pushes to `develop`/`main`, on
+GitHub-hosted runners only, with a read-only token and no secrets (also for
+pull requests from forks). Each run, waiting included, stays under ten minutes:
+every job has `timeout-minutes: 8`, and a new commit of a pull request cancels
+its older run. Make a slow job faster instead of raising the limit. The deploy
+and auto-PR workflows run only on pushes (and by hand), never for a pull
+request; their limits are 5 minutes (deploys) and 4 minutes (auto PRs, which
+may wait behind their own previous run).
 
 ## Browser JS and unit coverage
 
