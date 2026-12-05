@@ -89,6 +89,34 @@ function fulfillMapApi(route, host, pathname) {
   return true;
 }
 
+// The home page reads the notices of the public status page. The suites never
+// reach that host: without a route of its own a test gets an empty list, so the
+// bar stays hidden. The answer carries the header a real cross-origin read
+// needs. A route registered later still wins (see stubStatusNotices).
+const STATUS_NOTICES_HOST = 'status.dfx.swiss';
+const STATUS_NOTICES_PATH = '/api/status-page/dfx/incident-history';
+
+function statusNoticesResponse(incidents) {
+  return {
+    status: 200,
+    contentType: 'application/json',
+    headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ ok: true, incidents }),
+  };
+}
+
+function fulfillStatusNotices(route, host, pathname) {
+  if (host !== STATUS_NOTICES_HOST || pathname !== STATUS_NOTICES_PATH) return false;
+  route.fulfill(statusNoticesResponse([]));
+  return true;
+}
+
+export const STATUS_NOTICES_URL = `https://${STATUS_NOTICES_HOST}${STATUS_NOTICES_PATH}`;
+
+export async function stubStatusNotices(page, incidents) {
+  await page.route(STATUS_NOTICES_URL, (route) => route.fulfill(statusNoticesResponse(incidents)));
+}
+
 export async function blockExternalNoise(page) {
   await page.route('**/*', (route) => {
     let host = '';
@@ -101,6 +129,7 @@ export async function blockExternalNoise(page) {
       return route.continue();
     }
     if (fulfillMapApi(route, host, pathname)) return;
+    if (fulfillStatusNotices(route, host, pathname)) return;
     if (NOISE_HOSTS.some((pattern) => pattern.test(host))) {
       return route.fulfill({ status: 200, contentType: 'text/plain', body: '' });
     }
@@ -116,9 +145,10 @@ export async function blockExternalNoise(page) {
 // language, suppresses the timed AI popup, and makes IntersectionObserver fire
 // once, immediately, for every element so the scroll-reveal and how-it-works
 // sequence reach a single stable end state instead of depending on scroll.
-// The page clock is pinned after the outage notice end so the time-limited
-// notice is hidden in every baseline, whatever day the suite runs.
-const VISUAL_FIXED_TIME = new Date('2026-11-19T00:00:00+01:00');
+// The page clock is pinned so no baseline depends on the day the suite runs.
+// The status notice bar is hidden in every baseline, because the stubbed status
+// page lists no notice.
+export const VISUAL_FIXED_TIME = new Date('2027-01-02T00:00:00+01:00');
 
 export async function installVisualDeterminism(page, { allowAiPopup = false } = {}) {
   await page.clock.setFixedTime(VISUAL_FIXED_TIME);
@@ -142,6 +172,7 @@ export async function installVisualDeterminism(page, { allowAiPopup = false } = 
       return route.fulfill({ status: 200, contentType: 'image/png', body: '' });
     }
     if (fulfillMapApi(route, host, pathname)) return;
+    if (fulfillStatusNotices(route, host, pathname)) return;
     const isNoise = NOISE_HOSTS.some((pattern) => pattern.test(host));
     const isAnimationLib = /(^|\.)jsdelivr\.net$/.test(host) && pathname.endsWith('.js');
     if (isNoise || isAnimationLib) {

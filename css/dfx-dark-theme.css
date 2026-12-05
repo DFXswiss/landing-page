@@ -2781,15 +2781,22 @@ body.dfx-dark-page .section_taro-btc .cc-active .number-wrapper {
   gap: 0.75rem;
 }
 
-/* ===== OUTAGE NOTICE (home page) =====
-   In-flow bar above the navbar; js/outage-notice.js un-hides it only before the
-   end instant. Dark text on amber is ~12:1 contrast (WCAG AA). */
-.outage-notice {
+/* ===== STATUS NOTICE (home page) =====
+   In-flow bar above the navbar; js/status-notice.js un-hides it only while the
+   status page shows a notice. White text on DFX blue is ~10:1 contrast
+   (WCAG AA). */
+.status-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
   box-sizing: border-box;
   width: 100%;
   padding: 0.625rem 1rem;
-  background-color: #ffc107;
-  color: #111111;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  background-color: #124370;
+  color: #ffffff;
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.4;
@@ -2797,24 +2804,234 @@ body.dfx-dark-page .section_taro-btc .cc-active .number-wrapper {
   overflow-wrap: anywhere;
 }
 
-.outage-notice[hidden] {
+.status-notice[hidden] {
   display: none;
 }
 
+.status-notice__list {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Button to the right of the notice text; it wraps below the text when the
+   bar is too narrow for both. */
+.status-notice__link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0.25rem 1rem;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #124370;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.status-notice__link:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
 /* The navbar is position: fixed at top 0; while the notice is shown,
-   js/outage-notice.js keeps --outage-notice-offset at the on-screen height of
+   js/status-notice.js keeps --status-notice-offset at the on-screen height of
    the notice so the navbar sits below it instead of covering it.
    The burger panel (.nav-menu) is a descendant of the navbar, whose
    will-change: transform / backdrop-filter make it the containing block of the
    panel's position: fixed. The panel's top: 72px is therefore relative to the
    navbar and already moves with it; only its max-height has to shrink by the
    offset so the bottom entries stay inside the viewport. */
-.has-outage-notice .dfx-dark-page .navbar {
-  top: var(--outage-notice-offset) !important;
+.has-status-notice .dfx-dark-page .navbar {
+  top: var(--status-notice-offset) !important;
 }
 
 @media screen and (max-width: 1279px) {
-  .has-outage-notice .dfx-dark-page .nav-menu {
-    max-height: calc(100vh - 72px - var(--outage-notice-offset)) !important;
+  .has-status-notice .dfx-dark-page .nav-menu {
+    max-height: calc(100vh - 72px - var(--status-notice-offset)) !important;
+  }
+}
+
+/* ===== SECURITY INCIDENT NOTE (home page) =====
+   Plain text section above the security section with the note on the incident of
+   18 November 2026 and the link to the full report. */
+.dk-incident {
+  padding: 3rem 0;
+}
+
+/* .dfx-dark-page h2 forces its own size and colour with !important; the higher
+   specificity here keeps this heading smaller than a section title. */
+.dfx-dark-page .dk-incident__title {
+  margin: 0 0 1rem;
+  color: #ffffff !important;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+.dk-incident__text {
+  max-width: 48rem;
+  margin: 0 0 0.875rem;
+  color: var(--dk-text);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.dk-incident__text--important {
+  font-weight: 700;
+}
+
+.dk-incident__more {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.dk-incident__more:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ===== SECURITY INCIDENT PAGE =====
+   Public bilingual report (German first, English second). The navbar is fixed,
+   so the shell starts below it; the language sections get scroll-margin so the
+   #de / #en jump links and the top of the heading are never covered by it. */
+.incident-page .incident-page__main {
+  background: var(--dk-base);
+}
+
+.incident-page__shell {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 8rem 1.5rem 5rem;
+  font-family: Inter, Arial, sans-serif;
+  color: var(--dk-text);
+}
+
+.incident-page__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 2.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--dk-border);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.incident-page__jump a {
+  color: var(--dk-red-link);
+  text-decoration: none;
+}
+
+.incident-page__jump a:hover {
+  color: var(--dk-white);
+  text-decoration: underline;
+}
+
+.incident-page__jump a:focus-visible {
+  outline: 2px solid var(--dk-red);
+  outline-offset: 3px;
+}
+
+.incident-page__section {
+  scroll-margin-top: 6rem;
+}
+
+.incident-page__section + .incident-page__section {
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--dk-border-light);
+}
+
+.dfx-dark-page .incident-page__title {
+  margin: 0 0 0.75rem;
+  color: var(--dk-white) !important;
+  font-size: clamp(2rem, 4.5vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.dfx-dark-page .incident-page__title--secondary {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.dfx-dark-page .incident-page__date {
+  margin: 0 0 2.5rem;
+  color: var(--dk-text-dim) !important;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.dfx-dark-page .incident-page__heading {
+  margin: 2.25rem 0 0.85rem;
+  color: var(--dk-white) !important;
+  font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dfx-dark-page .incident-page__text {
+  margin: 0 0 1rem;
+  color: var(--dk-text-muted) !important;
+  font-size: 1.05rem;
+  font-weight: 300;
+  line-height: 1.75;
+}
+
+.dfx-dark-page .incident-page__text--important {
+  color: var(--dk-text) !important;
+  font-weight: 700;
+}
+
+.dfx-dark-page .incident-page__text a {
+  color: var(--dk-red-link);
+  text-decoration: underline;
+}
+
+.dfx-dark-page .incident-page__text a:hover {
+  color: var(--dk-white);
+}
+
+.dfx-dark-page .incident-page__text a:focus-visible {
+  outline: 2px solid var(--dk-red-link);
+  outline-offset: 3px;
+}
+
+.incident-page__code {
+  display: inline;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--dk-border-light);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--dk-white);
+  font-family: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media screen and (max-width: 768px) {
+  .incident-page__shell {
+    padding: 6.5rem 1rem 3.5rem;
+  }
+
+  .incident-page__section {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .incident-page__section + .incident-page__section {
+    margin-top: 3rem;
+    padding-top: 2.25rem;
+  }
+
+  .dfx-dark-page .incident-page__text {
+    font-size: 1rem;
+    line-height: 1.7;
   }
 }

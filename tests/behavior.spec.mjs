@@ -1,11 +1,26 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { blockExternalNoise, openNav } from './helpers.mjs';
+import { STATUS_NOTICES_URL, blockExternalNoise, openNav, stubStatusNotices } from './helpers.mjs';
 
 const en = JSON.parse(readFileSync(new URL('../i18n/en.json', import.meta.url), 'utf8'));
 const de = JSON.parse(readFileSync(new URL('../i18n/de.json', import.meta.url), 'utf8'));
 
 const visibilityRestored = () => getComputedStyle(document.documentElement).visibility !== 'hidden';
+
+const SECURITY_POST_URL = 'https://x.com/dfx_swiss/status/2122956475865677875';
+const RESUMED_DE =
+  'Alle DFX-Core-Funktionen sind wieder verfügbar. Kaufen und Verkaufen der beliebtesten Blockchains ist wieder vollständig in Betrieb.';
+const RESUMED_EN =
+  'All DFX core features are available again. Buying and selling on the most popular blockchains is fully operational again.';
+const FINANCIAL_DE =
+  'DFX kann den entstandenen Schaden aus der laufenden Geschäftstätigkeit finanzieren. DFX ist solvent, erwirtschaftet einen positiven Cashflow und befindet sich auch nach diesem Vorfall in einer finanziell gesunden Lage.';
+const FINANCIAL_EN =
+  'DFX is able to finance the damage incurred from its ongoing operating activities. DFX is solvent, generates a positive cash flow and remains in a sound financial position after this incident.';
+const INCIDENT_SUPPORT_DE = 'Fragen: Support-Ticket erstellen';
+const INCIDENT_SUPPORT_EN = 'Questions: Open a support ticket';
+const INCIDENT_X_DE = 'Meldung von DFX vom 18. November 2026: DFX on X';
+const INCIDENT_X_EN = 'DFX announcement of 18 November 2026: DFX on X';
+const SUPPORT_HREF = 'https://app.dfx.swiss/support/tickets';
 
 const SHOP_FILTERS = {
   activities: ['daily', 'within7Days', 'within30Days', 'olderThan30Days', 'none'],
@@ -186,6 +201,133 @@ test.describe('client behavior', () => {
     expect(keys.attribution).toBeNull();
   });
 
+  test.describe('security incident page', () => {
+    const attackerAddress = '0x767e21D61C4Bfa67Ffc6AE5E5C1B6F36ab24dA81';
+    const sections = (page) => page.locator('.incident-page__section');
+    const german = (page) => page.locator('#de');
+    const english = (page) => page.locator('#en');
+    const jumpLinks = (page) => page.locator('.incident-page__jump a');
+
+    test('shows the German h1, both sections in order, both amounts and the address in each section', async ({
+      page,
+    }) => {
+      await page.goto('/security-incident.html');
+      await page.waitForFunction(visibilityRestored);
+
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('h1')).toHaveText('Sicherheitsvorfall vom 18. November 2026');
+      await expect(sections(page)).toHaveCount(2);
+      await expect(german(page)).toHaveAttribute('lang', 'de');
+      await expect(english(page)).toHaveAttribute('lang', 'en');
+
+      const [first, second] = await sections(page).evaluateAll((nodes) =>
+        nodes.map((node) => ({ id: node.id, lang: node.lang })),
+      );
+      expect(first).toEqual({ id: 'de', lang: 'de' });
+      expect(second).toEqual({ id: 'en', lang: 'en' });
+
+      await expect(german(page).locator('code')).toHaveCount(1);
+      await expect(german(page).locator('code')).toHaveText(attackerAddress);
+      await expect(german(page)).toContainText("etwas weniger als 50'000 CHF");
+      await expect(english(page).locator('code')).toHaveCount(1);
+      await expect(english(page).locator('code')).toHaveText(attackerAddress);
+      await expect(english(page)).toContainText('slightly less than CHF 50,000');
+      await expect(german(page)).toContainText(FINANCIAL_DE);
+      await expect(english(page)).toContainText(FINANCIAL_EN);
+      await expect(german(page)).toContainText(RESUMED_DE);
+      await expect(german(page)).toContainText(INCIDENT_SUPPORT_DE);
+      await expect(english(page)).toContainText(RESUMED_EN);
+      await expect(english(page)).toContainText(INCIDENT_SUPPORT_EN);
+      await expect(german(page)).toContainText(INCIDENT_X_DE);
+      await expect(english(page)).toContainText(INCIDENT_X_EN);
+      await expect(german(page).locator(`a[href="${SECURITY_POST_URL}"]`)).toHaveAttribute(
+        'target',
+        '_blank',
+      );
+      await expect(english(page).locator(`a[href="${SECURITY_POST_URL}"]`)).toHaveAttribute(
+        'target',
+        '_blank',
+      );
+      await expect(page.locator('a[href^="mailto:support@dfx.swiss"]')).toHaveCount(0);
+      await expect(german(page)).not.toContainText(
+        'In den nächsten Stunden schalten wir zuerst den Support wieder ein, danach die Kaufoption und anschliessend die Verkaufsoption.',
+      );
+      await expect(english(page)).not.toContainText(
+        'Over the next few hours we will first switch support back on, then the buy option and after that the sell option.',
+      );
+      await expect(german(page).locator(`a[href="${SUPPORT_HREF}"]`)).toHaveCount(1);
+      await expect(english(page).locator(`a[href="${SUPPORT_HREF}"]`)).toHaveCount(1);
+
+      const color = (locator) => locator.evaluate((node) => getComputedStyle(node).color);
+      const supportLinkColor = await color(german(page).locator(`a[href="${SUPPORT_HREF}"]`));
+      const jumpLinkColor = await color(jumpLinks(page).filter({ hasText: 'Deutsch' }));
+      expect(supportLinkColor).toBe(jumpLinkColor);
+      expect(supportLinkColor).not.toBe('rgb(0, 0, 238)');
+
+      await expect(german(page).locator('h1')).toHaveCount(1);
+      await expect(german(page).locator('h2')).toHaveCount(8);
+      await expect(english(page).locator('h2')).toHaveText('Security incident of 18 November 2026');
+      await expect(english(page).locator('h3')).toHaveCount(8);
+    });
+
+    test('keeps both language sections visible regardless of the site language', async ({
+      page,
+    }) => {
+      for (const lang of ['de', 'en', 'fr']) {
+        await page.goto(`/security-incident.html?lang=${lang}`);
+        await page.waitForFunction(visibilityRestored);
+        await expect(german(page)).toBeVisible();
+        await expect(english(page)).toBeVisible();
+        await expect(german(page).locator('h1')).toHaveText(
+          'Sicherheitsvorfall vom 18. November 2026',
+        );
+        await expect(english(page).locator('h2')).toHaveText(
+          'Security incident of 18 November 2026',
+        );
+      }
+    });
+
+    test('the jump links scroll to the German and English sections below the fixed navbar', async ({
+      page,
+    }) => {
+      await page.goto('/security-incident.html');
+      await page.waitForFunction(visibilityRestored);
+
+      await expect(jumpLinks(page)).toHaveText(['Deutsch', 'English']);
+      await expect(jumpLinks(page).first()).toHaveAttribute('href', '#de');
+      await expect(jumpLinks(page).nth(1)).toHaveAttribute('href', '#en');
+
+      for (const [name, sectionId] of [
+        ['English', 'en'],
+        ['Deutsch', 'de'],
+      ]) {
+        await jumpLinks(page).filter({ hasText: name }).click();
+        await expect(page).toHaveURL(new RegExp(`#${sectionId}$`));
+        await expect
+          .poll(() =>
+            page.evaluate((id) => {
+              const heading = document.querySelector(`#${id} > :first-child`);
+              const navbar = document.querySelector('.navbar');
+              return heading.getBoundingClientRect().top - navbar.getBoundingClientRect().bottom;
+            }, sectionId),
+          )
+          .toBeGreaterThanOrEqual(0);
+      }
+    });
+
+    test('has no security popup, status notice bar or status notice script', async ({ page }) => {
+      await page.goto('/security-incident.html');
+      await page.waitForFunction(visibilityRestored);
+
+      await expect(page.locator('.outage-popup')).toHaveCount(0);
+      await expect(page.locator('.status-notice')).toHaveCount(0);
+      const scripts = await page
+        .locator('script[src]')
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('src')));
+      expect(scripts.some((src) => src.includes('status-notice.js'))).toBe(false);
+    });
+  });
+
   test('at 1100px the desktop login is hidden and the burger is visible; the dark-theme nav panel is visible after open and in-range resize; at 1400px it has no dk-open and the desktop login is visible with a login href and a label', async ({
     page,
   }) => {
@@ -218,19 +360,40 @@ test.describe('client behavior', () => {
     await expect(desktopLogin).toHaveText(/\S/);
   });
 
-  test.describe('outage notice', () => {
-    const notice = (page) => page.locator('.outage-notice');
+  test.describe('status notice bar', () => {
+    const notice = (page) => page.locator('.status-notice');
+    const noticeItems = (page) => notice(page).locator('.status-notice__item');
+    const incident = (overrides) => ({
+      id: 1,
+      title: 'Scheduled maintenance',
+      active: true,
+      pin: true,
+      ...overrides,
+    });
 
-    test('before the end instant the notice is shown above the navbar in the active language', async ({
+    test('with active notices on the status page the bar lists their titles above the navbar and links to the status page', async ({
       page,
     }) => {
-      await page.clock.setFixedTime(new Date('2026-11-18T11:00:00.000+01:00'));
+      await stubStatusNotices(page, [
+        incident({ id: 3, title: 'Bank connection interrupted' }),
+        incident({ id: 2 }),
+        incident({ id: 1, title: 'Resolved', active: false }),
+      ]);
       await page.goto('/?lang=en');
       await page.waitForFunction(visibilityRestored);
 
       await expect(notice(page)).toBeVisible();
       await expect(notice(page)).toHaveAttribute('role', 'status');
-      await expect(notice(page)).toHaveText(en['notice.outage']);
+      await expect(noticeItems(page)).toHaveText([
+        'Bank connection interrupted',
+        'Scheduled maintenance',
+      ]);
+      const link = notice(page).locator('.status-notice__link');
+      await expect(link).toHaveText(en['notice.status_link']);
+      await expect(link).toHaveAttribute('href', 'https://status.dfx.swiss/');
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(page.locator('html')).toHaveClass(/\bhas-status-notice\b/);
 
       // The fixed navbar must sit below the in-flow notice, not cover it.
       await expect
@@ -242,10 +405,21 @@ test.describe('client behavior', () => {
         .toBeCloseTo(0, 0);
     });
 
+    test('a notice title is shown as text and never interpreted as markup', async ({ page }) => {
+      const title = '<img src="x" onerror="window.__statusNoticeMarkup = true"><b>Maintenance</b>';
+      await stubStatusNotices(page, [incident({ title })]);
+      await page.goto('/?lang=en');
+      await page.waitForFunction(visibilityRestored);
+
+      await expect(noticeItems(page)).toHaveText([title]);
+      await expect(notice(page).locator('img, b')).toHaveCount(0);
+      expect(await page.evaluate(() => window.__statusNoticeMarkup)).toBeUndefined();
+    });
+
     test('with the notice shown the open burger panel starts at the navbar bottom and its max-height is reduced by the notice height', async ({
       page,
     }) => {
-      await page.clock.setFixedTime(new Date('2026-11-18T11:00:00.000+01:00'));
+      await stubStatusNotices(page, [incident()]);
       await page.setViewportSize({ width: 834, height: 1112 });
       await page.goto('/?lang=en');
       await page.waitForFunction(visibilityRestored);
@@ -272,7 +446,7 @@ test.describe('client behavior', () => {
         .poll(() =>
           page.evaluate(() => {
             const panel = document.querySelector('.dfx-dark-page .navbar .nav-menu');
-            const noticeEl = document.querySelector('.outage-notice');
+            const noticeEl = document.querySelector('.status-notice');
             const maxHeight = parseFloat(getComputedStyle(panel).maxHeight);
             const noticeHeight = noticeEl.getBoundingClientRect().height;
             return Math.abs(maxHeight - (window.innerHeight - 72 - noticeHeight));
@@ -281,21 +455,21 @@ test.describe('client behavior', () => {
         .toBeLessThanOrEqual(1);
     });
 
-    test('in a tab opened before the end instant the notice hides itself at the end instant and the navbar returns to the top', async ({
+    test('without an active notice the bar stays hidden and the navbar stays at the top', async ({
       page,
     }) => {
-      await page.clock.install({ time: new Date('2026-11-18T11:59:59.000+01:00') });
-      // The installed clock keeps running in real time; pause it so a slow page
-      // load cannot reach the end instant before the visibility check.
-      await page.clock.pauseAt(new Date('2026-11-18T11:59:59.500+01:00'));
+      await stubStatusNotices(page, [
+        incident({ id: 2, title: 'Resolved', active: false }),
+        incident({ id: 1, title: 'Unpinned', pin: false }),
+      ]);
+      const answered = page.waitForResponse(STATUS_NOTICES_URL);
       await page.goto('/?lang=en');
       await page.waitForFunction(visibilityRestored);
-      await expect(notice(page)).toBeVisible();
-
-      await page.clock.fastForward(2000);
+      await (await answered).finished();
 
       await expect(notice(page)).toBeHidden();
-      await expect(page.locator('html')).not.toHaveClass(/\bhas-outage-notice\b/);
+      await expect(noticeItems(page)).toHaveCount(0);
+      await expect(page.locator('html')).not.toHaveClass(/\bhas-status-notice\b/);
       await expect
         .poll(async () => {
           const navBox = await page.locator('.navbar').first().boundingBox();
@@ -304,76 +478,72 @@ test.describe('client behavior', () => {
         .toBeLessThanOrEqual(1);
     });
 
-    test('a visibilitychange event before the end instant reschedules the timer so the notice hides itself at the end instant', async ({
+    test('when the status page cannot be read the bar stays hidden and the failure is reported as a page error', async ({
       page,
     }) => {
-      await page.clock.install({ time: new Date('2026-11-18T11:00:00.000+01:00') });
-      // The installed clock keeps running in real time; pause it so a slow page
-      // load cannot move the time on before the visibility check.
-      await page.clock.pauseAt(new Date('2026-11-18T11:00:01.000+01:00'));
+      const pageErrors = [];
+      page.on('pageerror', (error) => pageErrors.push(error.message));
+      await page.route(STATUS_NOTICES_URL, (route) =>
+        route.fulfill({
+          status: 503,
+          contentType: 'text/plain',
+          headers: { 'access-control-allow-origin': '*' },
+          body: '',
+        }),
+      );
       await page.goto('/?lang=en');
       await page.waitForFunction(visibilityRestored);
-      await expect(notice(page)).toBeVisible();
 
-      // setSystemTime moves Date without firing or shifting timers, like a timer
-      // that lost time while the device slept: the initial timer is still about
-      // an hour away, so only a timer rescheduled by the event can fire in time.
-      await page.clock.setSystemTime(new Date('2026-11-18T11:59:59.000+01:00'));
-      await page.evaluate(() => {
-        document.dispatchEvent(new Event('visibilitychange'));
-      });
-      await page.clock.fastForward(2000);
-
+      await expect
+        .poll(() => pageErrors)
+        .toEqual(['status-notice: the status page answered with HTTP 503']);
       await expect(notice(page)).toBeHidden();
-      await expect(page.locator('html')).not.toHaveClass(/\bhas-outage-notice\b/);
+      await expect(page.locator('html')).not.toHaveClass(/\bhas-status-notice\b/);
     });
+  });
 
-    for (const [eventName, target] of [
-      ['visibilitychange', 'document'],
-      ['pageshow', 'window'],
+  test.describe('security incident note', () => {
+    const note = (page) => page.locator('.dk-incident');
+
+    for (const [lang, strings] of [
+      ['de', de],
+      ['en', en],
     ]) {
-      test(`a ${eventName} event after the end instant hides the notice without waiting for the timer`, async ({
+      test(`the home page shows the note as plain text in ${lang} with one link to the security incident page`, async ({
         page,
       }) => {
-        await page.clock.setFixedTime(new Date('2026-11-18T11:00:00.000+01:00'));
-        await page.goto('/?lang=en');
+        await page.goto(`/?lang=${lang}`);
         await page.waitForFunction(visibilityRestored);
-        await expect(notice(page)).toBeVisible();
 
-        // The pending timer still has an hour to go, so only the event can hide
-        // the notice here.
-        await page.clock.setFixedTime(new Date('2026-11-18T12:00:00.000+01:00'));
-        await page.evaluate(
-          ([name, targetName]) => {
-            const eventTarget = targetName === 'document' ? document : window;
-            eventTarget.dispatchEvent(new Event(name));
-          },
-          [eventName, target],
+        await expect(note(page).getByRole('heading', { level: 2 })).toHaveText(
+          strings['incident.heading'],
         );
-
-        await expect(notice(page)).toBeHidden();
-        await expect(page.locator('html')).not.toHaveClass(/\bhas-outage-notice\b/);
-        await expect
-          .poll(async () => {
-            const navBox = await page.locator('.navbar').first().boundingBox();
-            return Math.abs(navBox.y);
-          })
-          .toBeLessThanOrEqual(1);
+        await expect(note(page).locator('.dk-incident__text')).toHaveText([
+          strings['incident.status'],
+          strings['incident.warning'],
+          strings['incident.customer_data'],
+        ]);
+        await expect(note(page).locator('.dk-incident__text--important')).toHaveText(
+          strings['incident.warning'],
+        );
+        const more = note(page).locator('a');
+        await expect(more).toHaveCount(1);
+        await expect(more).toHaveText(strings['incident.more']);
+        await expect(more).toHaveAttribute('href', 'security-incident.html');
+        await expect(more).not.toHaveAttribute('target');
       });
     }
 
-    for (const instant of ['2026-11-18T12:00:00.000+01:00', '2026-11-18T12:00:00.001+01:00']) {
-      test(`at/after the end instant (${instant}) the notice stays hidden`, async ({ page }) => {
-        await page.clock.setFixedTime(new Date(instant));
-        await page.goto('/?lang=en');
-        await page.waitForFunction(visibilityRestored);
-        await page.waitForFunction(() => window.DfxOutageNotice !== undefined);
+    test('the home page has no security popup and the note sits directly above the security section', async ({
+      page,
+    }) => {
+      await page.goto('/');
+      await page.waitForFunction(visibilityRestored);
 
-        await expect(notice(page)).toHaveText(en['notice.outage']);
-        await expect(notice(page)).toBeHidden();
-        await expect(page.locator('html')).not.toHaveClass(/\bhas-outage-notice\b/);
-      });
-    }
+      await expect(page.locator('.outage-popup')).toHaveCount(0);
+      await expect(page.locator('.dk-incident + section[aria-label="Security"]')).toHaveCount(1);
+      await expect(note(page)).toBeVisible();
+    });
   });
 
   test.describe('shop map', () => {
