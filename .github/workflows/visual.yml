@@ -14,7 +14,7 @@ permissions:
 
 # A new commit of a pull request cancels the older run; every push has a group of its own.
 concurrency:
-  group: visual-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  group: visual-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
