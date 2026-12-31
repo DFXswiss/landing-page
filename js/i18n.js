@@ -17,7 +17,10 @@
   }
 
   var lang = getLang();
-  try { localStorage.setItem('dfx-lang', lang); } catch(e) {}
+  var langToStore = window.DfxI18nCore.langToStore(pathLang, lang);
+  if (langToStore !== null) {
+    try { localStorage.setItem('dfx-lang', langToStore); } catch(e) {}
+  }
   document.documentElement.lang = lang;
 
   // Hide content until translations are applied (prevents FOUC for non-German users)
@@ -155,7 +158,13 @@
   // Language switcher and active state
   document.addEventListener('DOMContentLoaded', function() {
     // A data-lang-link is a plain link to the same page in another language; its
-    // path decides the language there, so it needs no ?lang= handling.
+    // path decides the language there. Only the click makes it the stored choice.
+    document.querySelectorAll('a[data-lang-link]').forEach(function(link) {
+      link.addEventListener('click', function() {
+        try { localStorage.setItem('dfx-lang', this.getAttribute('data-lang-link')); } catch(e) {}
+      });
+    });
+
     document.querySelectorAll('.switcher_link:not([data-lang-link])').forEach(function(link) {
       link.addEventListener('click', function(e) {
         e.preventDefault();

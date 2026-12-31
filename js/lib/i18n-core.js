@@ -70,10 +70,19 @@
     return null;
   }
 
+  // The language to store for the next page view, or null when nothing may be
+  // stored: a path language (see langFromPath) holds for that page view only,
+  // because redirects such as /imprint lead visitors of every language to the
+  // English page.
+  function langToStore(pathLang, lang) {
+    return pathLang === null ? lang : null;
+  }
+
   global.DfxI18nCore = {
     resolveLang: resolveLang,
     rewriteAppLink: rewriteAppLink,
     rewriteContentLink: rewriteContentLink,
     langFromPath: langFromPath,
+    langToStore: langToStore,
   };
 })(window);

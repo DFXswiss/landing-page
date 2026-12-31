@@ -4,7 +4,8 @@ import { describe, expect, test } from 'vitest';
 // helpers on window.DfxI18nCore without any side effects.
 import '../js/lib/i18n-core.js';
 
-const { resolveLang, rewriteAppLink, rewriteContentLink, langFromPath } = window.DfxI18nCore;
+const { resolveLang, rewriteAppLink, rewriteContentLink, langFromPath, langToStore } =
+  window.DfxI18nCore;
 
 const SUPPORTED = ['de', 'en', 'fr', 'it'];
 
@@ -121,5 +122,15 @@ describe('langFromPath', () => {
 
   test('returns null for an unsupported language', () => {
     expect(langFromPath('/legal/pt/tnc', SUPPORTED)).toBeNull();
+  });
+});
+
+describe('langToStore', () => {
+  test('stores the active language on a page without a path language', () => {
+    expect(langToStore(null, 'fr')).toBe('fr');
+  });
+
+  test('stores nothing when the path decides the language', () => {
+    expect(langToStore('en', 'en')).toBeNull();
   });
 });
