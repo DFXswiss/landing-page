@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PORT } from '../tests/pages.mjs';
+import { resolvePagesPath } from './lib/pages-routing.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const port = process.env.PORT ? Number(process.env.PORT) : PORT;
@@ -77,21 +78,9 @@ function send(response, status, body = '') {
   response.end(body);
 }
 
-function resolveRequestPath(url) {
-  const pathname = decodeURIComponent(new URL(url, `http://127.0.0.1:${port}`).pathname);
-  const cleanPath = normalize(pathname).replace(/^(\.\.[/\\])+/, '');
-  const filePath = join(root, cleanPath === '/' ? 'index.html' : cleanPath);
-  const resolved = resolve(filePath);
-
-  if (!resolved.startsWith(root)) {
-    return null;
-  }
-
-  if (existsSync(resolved) && statSync(resolved).isDirectory()) {
-    return join(resolved, 'index.html');
-  }
-
-  return resolved;
+function isSiteFile(relPath) {
+  const resolved = resolve(join(root, relPath));
+  return resolved.startsWith(root) && existsSync(resolved) && statSync(resolved).isFile();
 }
 
 createServer((request, response) => {
@@ -118,12 +107,20 @@ createServer((request, response) => {
     return;
   }
 
-  const filePath = resolveRequestPath(request.url || '/');
+  const target = resolvePagesPath(normalize(reqPath), isSiteFile);
 
-  if (!filePath || !existsSync(filePath) || !statSync(filePath).isFile()) {
+  if (target === null || (target.file !== undefined && isExcluded(target.file))) {
     send(response, 404, 'Not Found');
     return;
   }
+
+  if (target.redirect !== undefined) {
+    response.writeHead(308, { location: encodeURI(target.redirect) });
+    response.end();
+    return;
+  }
+
+  const filePath = join(root, target.file);
 
   response.writeHead(200, {
     'content-type': mimeTypes.get(extname(filePath)) || 'application/octet-stream',

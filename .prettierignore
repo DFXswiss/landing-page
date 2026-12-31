@@ -21,6 +21,8 @@ js/sea-attribution.js
 analytics-server.mjs
 
 # Content / data / generated files.
+content/
+scripts/fixtures/
 i18n/
 ai-index.json
 sitemap.xml

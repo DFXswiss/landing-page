@@ -1,0 +1,275 @@
+/* Pages generated from content/ (legal/<lang>/*, help/<lang>/*): long texts in the
+   dark theme. */
+
+/* css/dfx-new.webflow.css turns the wrapper into a scroll container on small
+   screens; a heading's scroll margin has to reach the viewport. */
+.dfx-content-page .page-wrapper {
+  overflow: clip;
+}
+
+.dfx-content-section {
+  padding: 8rem 0 5rem;
+  color: var(--dk-text);
+  font-family: Inter, Arial, sans-serif;
+}
+
+.dfx-content__languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  max-width: 54rem;
+  margin: 0 auto 2rem;
+  font-size: 0.9rem;
+}
+
+.dfx-content__languages a {
+  color: var(--dk-text-muted);
+  text-decoration: none;
+}
+
+.dfx-content__languages a:hover,
+.dfx-content__languages a[aria-current] {
+  color: var(--dk-white);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.dfx-content__globe path {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dfx-content__hidden-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.dfx-content {
+  max-width: 54rem;
+  margin: 0 auto;
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+/* ----- headings; the type selectors of the dark theme use !important ----- */
+.dfx-content-page .dfx-content :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+  margin: 2.25rem 0 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-transform: none;
+  scroll-margin-top: 7rem;
+}
+
+.dfx-content-page .dfx-content h1 {
+  margin-top: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem) !important;
+}
+
+/* The docs FAQ has a second level-1 heading further down. */
+.dfx-content-page .dfx-content * + h1 {
+  margin-top: 3.5rem;
+}
+
+.dfx-content-page .dfx-content h2 {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--dk-border-light);
+  font-size: clamp(1.35rem, 3vw, 1.65rem) !important;
+}
+
+.dfx-content-page .dfx-content h3 {
+  font-size: 1.25rem !important;
+}
+
+.dfx-content-page .dfx-content h4 {
+  font-size: 1.1rem !important;
+}
+
+.dfx-content-page .dfx-content :is(h5, h6) {
+  color: var(--dk-white);
+  font-size: 1rem !important;
+}
+
+.dfx-content__permalink::before {
+  content: '#';
+}
+
+.dfx-content .dfx-content__permalink {
+  position: absolute;
+  right: 100%;
+  padding-right: 0.35rem;
+  color: var(--dk-text-dim);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+}
+
+.dfx-content :is(h1, h2, h3, h4, h5, h6):hover > .dfx-content__permalink {
+  opacity: 1;
+}
+
+/* ----- text; the Webflow export gives p a grey that is unreadable on navy ----- */
+.dfx-content p {
+  margin: 0 0 1rem;
+  color: inherit;
+}
+
+.dfx-content a {
+  color: var(--dk-red-link);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.dfx-content a:hover {
+  color: var(--dk-white);
+}
+
+.dfx-content :is(a, .dfx-content__table):focus-visible,
+.dfx-content__languages a:focus-visible {
+  outline: 2px solid var(--dk-red-link);
+  outline-offset: 2px;
+}
+
+.dfx-content :is(ul, ol) {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.dfx-content li {
+  margin-bottom: 0.4rem;
+}
+
+.dfx-content li > :is(ul, ol) {
+  margin: 0.4rem 0 0;
+}
+
+.dfx-content blockquote {
+  margin: 0 0 1rem;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--dk-red);
+  color: var(--dk-text-muted);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.dfx-content hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--dk-border-light);
+}
+
+.dfx-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.25rem 0;
+  border-radius: 8px;
+}
+
+.dfx-content code {
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  font-family: Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+
+.dfx-content pre {
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.dfx-content pre code {
+  padding: 0;
+  background: none;
+}
+
+/* ----- tables scroll inside their own box, never the page ----- */
+.dfx-content__table {
+  margin: 0 0 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--dk-border-light);
+  border-radius: 8px;
+}
+
+.dfx-content__table table {
+  width: 100%;
+  min-width: 32rem;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.dfx-content__table :is(th, td) {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--dk-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dfx-content__table th {
+  background: rgba(255, 255, 255, 0.06);
+  font-weight: 600;
+}
+
+.dfx-content__table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ----- ::: tip / warning / danger ----- */
+.dfx-content__note {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--dk-text-muted);
+  border-radius: 0 8px 8px 0;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.dfx-content__note--warning {
+  border-left-color: #f5b951;
+}
+
+.dfx-content__note--danger {
+  border-left-color: var(--dk-red);
+  background: var(--dk-red-soft);
+}
+
+.dfx-content__note-title {
+  font-weight: 700;
+}
+
+.dfx-content__note > :last-child {
+  margin-bottom: 0;
+}
+
+@media screen and (max-width: 1024px) {
+  .dfx-content-section {
+    padding-top: 7rem;
+  }
+
+  /* No room beside the text for the permalink. */
+  .dfx-content .dfx-content__permalink {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .dfx-content-section {
+    padding: 6.5rem 0 3rem;
+  }
+
+  .dfx-content :is(ul, ol) {
+    padding-left: 1.25rem;
+  }
+}

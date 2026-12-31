@@ -1,0 +1,134 @@
+{
+  "repository": "DFXswiss/docs",
+  "commit": "a6586d783b63d591d5adf405209e88415b298819",
+  "pages": {
+    "de/index": {
+      "path": "src/de/README.md",
+      "blob": "1b7e0b7b073b0b97ba7675b223fd0f37d8466984"
+    },
+    "de/faq": {
+      "path": "src/de/faq.md",
+      "blob": "f5015ae63aabecb240765245584813d7b39ebd08"
+    },
+    "de/wallet-exit": {
+      "path": "src/de/wallet-exit.md",
+      "blob": "8dc2765eb9959235eececa6e7a50b044be2f34f3"
+    },
+    "de/passkey-wallet": {
+      "path": "src/de/passkey-wallet.md",
+      "blob": "bc04d357935ce08de491fb96d1209e0bf4722aa7"
+    },
+    "de/disclaimer": {
+      "path": "src/de/disclaimer.md",
+      "blob": "8c6a465176647bd1d3a65ecda033e12e8a12972e"
+    },
+    "de/tnc": {
+      "path": "src/de/tnc.md",
+      "blob": "050a11e33ed938fcc23b274fbe1a2d2c868b1632"
+    },
+    "de/privacy": {
+      "path": "src/de/privacy.md",
+      "blob": "9fa333cc4e66eb4e53e77754e2696a8bf1d06d51"
+    },
+    "de/imprint": {
+      "path": "src/de/imprint.md",
+      "blob": "26f2b5a23e94dd1531d689fd5d4ef40032c8a166"
+    },
+    "en/index": {
+      "path": "src/en/README.md",
+      "blob": "2ec1c5708d6f8509165852ebb0ad1ca44156bb0f"
+    },
+    "en/faq": {
+      "path": "src/en/faq.md",
+      "blob": "e4572b2901c98519bac942fa28892043f42c7dcf"
+    },
+    "en/wallet-exit": {
+      "path": "src/en/wallet-exit.md",
+      "blob": "026bcdaef97d6408d960299e821991df17d3b589"
+    },
+    "en/passkey-wallet": {
+      "path": "src/en/passkey-wallet.md",
+      "blob": "a3542d54a08bc2c3048655d74f7ef2e4d5331c14"
+    },
+    "en/disclaimer": {
+      "path": "src/en/disclaimer.md",
+      "blob": "65edfa7c4990670b813b439cb8a1719e5ae002f4"
+    },
+    "en/tnc": {
+      "path": "src/en/tnc.md",
+      "blob": "872d066b0ddab27a839c741c482af27bc5d686be"
+    },
+    "en/privacy": {
+      "path": "src/en/privacy.md",
+      "blob": "2f89b45acbbc576f4c98aa75b68257e2e5200954"
+    },
+    "en/imprint": {
+      "path": "src/en/imprint.md",
+      "blob": "99131ec4896f896154a9c9ebe35ef793e9b460b9"
+    },
+    "fr/index": {
+      "path": "src/fr/README.md",
+      "blob": "b580e7f31953fe1771cccccf092a8dbc8fa92e01"
+    },
+    "fr/faq": {
+      "path": "src/fr/faq.md",
+      "blob": "8ff3a506a215a51e8d66cbcbe04f9fb2a63ed08a"
+    },
+    "fr/wallet-exit": {
+      "path": "src/fr/wallet-exit.md",
+      "blob": "b9099b564b95ffdb20c2352d45784330bd6cb1bd"
+    },
+    "fr/passkey-wallet": {
+      "path": "src/fr/passkey-wallet.md",
+      "blob": "1a18d8cd407e07cacab9a27220a4ad88d4eedf86"
+    },
+    "fr/disclaimer": {
+      "path": "src/fr/disclaimer.md",
+      "blob": "f214257015fe6fe9b5ee871c7686ad77fbbd3ca5"
+    },
+    "fr/tnc": {
+      "path": "src/fr/tnc.md",
+      "blob": "d4a1239b39ed12c8ba97af0d725ab3749f9958ad"
+    },
+    "fr/privacy": {
+      "path": "src/fr/privacy.md",
+      "blob": "229d5e0bcf510032c10117caa85fb83ae6cca974"
+    },
+    "fr/imprint": {
+      "path": "src/fr/imprint.md",
+      "blob": "af2273abf9617f4f2cbde956ce477afc84ec65f2"
+    },
+    "it/index": {
+      "path": "src/it/README.md",
+      "blob": "709653976faac39582ff60fa47254eee4c564b58"
+    },
+    "it/faq": {
+      "path": "src/it/faq.md",
+      "blob": "aab08d80fcabd7766ca8f8ef05786c9b05c43a8f"
+    },
+    "it/wallet-exit": {
+      "path": "src/it/wallet-exit.md",
+      "blob": "ca3872ee318774562496cb25eaa7025f91679bea"
+    },
+    "it/passkey-wallet": {
+      "path": "src/it/passkey-wallet.md",
+      "blob": "3f008916f269e1ea7f3a7d3f0ff3adc9be75e8e8"
+    },
+    "it/disclaimer": {
+      "path": "src/it/disclaimer.md",
+      "blob": "938b2f8ca6b1f97154f25c29cfa6e8e68f141335"
+    },
+    "it/tnc": {
+      "path": "src/it/tnc.md",
+      "blob": "285aa45857e14779493457a135400dc506167e3f"
+    },
+    "it/privacy": {
+      "path": "src/it/privacy.md",
+      "blob": "c1e4946722639ffae31211d5bdd14f698028fe62"
+    },
+    "it/imprint": {
+      "path": "src/it/imprint.md",
+      "blob": "9efaf3d06f4a2a066edcf1c2572d3ea8e7f56e73"
+    }
+  }
+}

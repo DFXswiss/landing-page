@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createRenderer,
+  fillTemplate,
+  mapDocsLinks,
+  mapDocsUrl,
+  outputPath,
+  restoreDocsLinks,
+  slugify,
+  sourcePath,
+  uniqueSlug,
+  urlPath,
+  visibleText,
+} from '../scripts/lib/content.mjs';
+import { resolvePagesPath } from '../scripts/lib/pages-routing.mjs';
+
+function element(html) {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return div;
+}
+
+describe('page paths', () => {
+  it('puts legal pages and help pages into their sections', () => {
+    expect(sourcePath('tnc', 'de')).toBe('content/de/tnc.md');
+    expect(outputPath('tnc', 'de')).toBe('legal/de/tnc.html');
+    expect(outputPath('index', 'fr')).toBe('help/fr/index.html');
+    expect(urlPath('tnc', 'de')).toBe('/legal/de/tnc');
+    expect(urlPath('index', 'fr')).toBe('/help/fr/');
+  });
+
+  it('rejects an unknown page', () => {
+    expect(() => urlPath('terms', 'de')).toThrow('unknown content page');
+  });
+});
+
+describe('docs.dfx.swiss links', () => {
+  it('keeps the language and the anchor of the link', () => {
+    expect(mapDocsUrl('https://docs.dfx.swiss/de/tnc.html#gebuhren')).toBe(
+      '/legal/de/tnc#gebuhren',
+    );
+    expect(mapDocsUrl('https://docs.dfx.swiss/en/faq.html')).toBe('/help/en/faq');
+    expect(mapDocsUrl('https://docs.dfx.swiss/it/')).toBe('/help/it/');
+  });
+
+  it('fails for a URL without a new page', () => {
+    expect(() => mapDocsUrl('https://docs.dfx.swiss/')).toThrow('no new URL known');
+    expect(() => mapDocsUrl('https://docs.dfx.swiss/de/other.html')).toThrow('unknown content');
+  });
+
+  it('replaces links only, and restores them byte for byte', () => {
+    const source =
+      'See docs.dfx.swiss/de/tnc, [T](https://docs.dfx.swiss/de/tnc.html#a)  \r\n' +
+      '[I](https://docs.dfx.swiss/de/) [X](https://example.com/legal/de/tnc)';
+    const { text, replaced } = mapDocsLinks(source);
+    expect(text).toBe(
+      'See docs.dfx.swiss/de/tnc, [T](/legal/de/tnc#a)  \r\n' +
+        '[I](/help/de/) [X](https://example.com/legal/de/tnc)',
+    );
+    expect(replaced).toHaveLength(2);
+    expect(restoreDocsLinks(text)).toBe(source);
+  });
+});
+
+describe('heading ids', () => {
+  it('matches the ids VuePress 1 produces', () => {
+    expect(slugify('Prozentuale Gebühren')).toBe('prozentuale-gebuhren');
+    expect(slugify('1. Information (imprint)')).toBe('_1-information-imprint');
+    expect(slugify('Nell’uso quotidiano')).toBe('nell-uso-quotidiano');
+    expect(slugify('What happens if …')).toBe('what-happens-if');
+    expect(slugify('KYC & AML: "Wann?"')).toBe('kyc-aml-wann');
+  });
+
+  it('numbers repeated ids from 2', () => {
+    const used = new Set();
+    expect(['a', 'a', 'a'].map((slug) => uniqueSlug(slug, used))).toEqual(['a', 'a-2', 'a-3']);
+  });
+});
+
+describe('rendering', () => {
+  const render = (markdown) => element(createRenderer().render(markdown));
+
+  it('gives every heading an id and a permalink without text', () => {
+    const heading = render('## A `b` *c*').querySelector('h2');
+    expect(heading.id).toBe('a-b-c');
+    expect(heading.textContent).toBe('A b c');
+    expect(heading.querySelector('a').getAttribute('href')).toBe('#a-b-c');
+  });
+
+  it('opens external links in a new tab and internal ones in place', () => {
+    const [external, internal] = render('[a](https://example.com) [b](/help/de/)').querySelectorAll(
+      'a',
+    );
+    expect(external.getAttribute('target')).toBe('_blank');
+    expect(external.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(internal.hasAttribute('target')).toBe(false);
+  });
+
+  it('completes an app link without a scheme', () => {
+    const link = render('[Support](app.dfx.swiss/support)').querySelector('a');
+    expect(link.getAttribute('href')).toBe('https://app.dfx.swiss/support');
+  });
+
+  it('renders titled containers and rejects one without a title', () => {
+    const note = render('::: warning Title\nText\n:::').querySelector(
+      '.dfx-content__note--warning',
+    );
+    expect(visibleText(note)).toBe('Title\nText');
+    expect(() => createRenderer().render('::: danger\nText\n:::')).toThrow('needs a title');
+  });
+
+  it('keeps raw HTML and leaves bare URLs unlinked', () => {
+    const content = render('<img src="/images/docs/a.png" alt="a">\n\nhttps://example.com');
+    expect(content.querySelector('img')).not.toBeNull();
+    expect(content.querySelector('a')).toBeNull();
+  });
+});
+
+describe('fillTemplate', () => {
+  it('escapes dictionary text, inserts markup and values as they are', () => {
+    const dictionary = { 'a.b': 'x & y', 'a.c': 'x<br>y' };
+    expect(fillTemplate('{{t:a.b}}|{{html:a.c}}|{{v}}', { v: '<p>' }, dictionary)).toBe(
+      'x &amp; y|x<br>y|<p>',
+    );
+  });
+
+  it('fails for a missing value', () => {
+    expect(() => fillTemplate('{{t:a}}', {}, {})).toThrow('no value for {{t:a}}');
+  });
+});
+
+describe('visibleText', () => {
+  it('breaks lines at blocks and collapses white space', () => {
+    expect(visibleText(element('<h1>A</h1><p>b\n <em>c</em>.<br>d</p><ul><li>e</li></ul>'))).toBe(
+      'A\nb c.\nd\ne',
+    );
+  });
+});
+
+describe('resolvePagesPath', () => {
+  const files = new Set(['index.html', 'help.html', 'help/de/index.html', 'help/de/faq.html']);
+  const resolvePath = (path) => resolvePagesPath(path, (file) => files.has(file));
+
+  it('serves pages like Cloudflare Pages', () => {
+    expect(resolvePath('/')).toEqual({ file: 'index.html' });
+    expect(resolvePath('/help.html')).toEqual({ file: 'help.html' });
+    expect(resolvePath('/help')).toEqual({ file: 'help.html' });
+    expect(resolvePath('/help/')).toEqual({ redirect: '/help' });
+    expect(resolvePath('/help/de')).toEqual({ redirect: '/help/de/' });
+    expect(resolvePath('/help/de/')).toEqual({ file: 'help/de/index.html' });
+    expect(resolvePath('/help/de/faq')).toEqual({ file: 'help/de/faq.html' });
+    expect(resolvePath('/help/de/none')).toBeNull();
+    expect(resolvePath('/none/')).toBeNull();
+  });
+});

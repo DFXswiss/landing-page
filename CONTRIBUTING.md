@@ -2,7 +2,9 @@
 
 The DFX landing page is a static HTML site (a Webflow export plus hand-written
 CSS/JS). There is **no build step** for the site itself — the dev dependencies
-exist only for formatting and the quality gates below.
+exist only for formatting, the quality gates below and the generator of the
+[legal texts, FAQ and guides](#legal-texts-faq-and-guides), whose output is
+committed.
 
 ## Setup
 
@@ -19,13 +21,40 @@ pushes go straight to upstream, there is no fork workflow.
 
 ## What you may edit
 
-- HTML content (copy, sections, structure) in `*.html`
+- HTML content (copy, sections, structure) in the root `*.html`
+- Legal texts, FAQ and guides in `content/<lang>/*.md` (see below)
 - Your own CSS in `css/dfx-dark-theme.css` or new stylesheets
 - Your own JS in `js/` (the pure, reusable logic belongs in `js/lib/`)
 - i18n in `i18n/{de,en,fr,it}.json` — **keep all four languages in sync**, never
   just one (`npm run check:site` fails on missing translations or key drift)
 - SEO/meta tags, schema/JSON-LD, `robots.txt`, `sitemap.xml`, `llms.txt`
 - Store images under `images/` locally; do not hot-link external CDN URLs
+
+## Legal texts, FAQ and guides
+
+The pages under `/legal/<lang>/` and `/help/<lang>/` are generated from Markdown,
+and the generated HTML is committed because the site is deployed without a build:
+
+1. Edit `content/<lang>/<page>.md` — **never** `legal/**/*.html` or
+   `help/**/*.html`. Title and description of a page live in `content/meta.json`.
+2. Run `npm run build:content`.
+3. Commit the Markdown **and** the generated HTML.
+
+Also run it after changing a `nav.*` or `footer.*` text in `i18n/` or the page
+template `scripts/templates/content-page.html`. `npm run check:content` fails when
+a page and its source drift apart.
+
+- Page list, URLs and Markdown features: `scripts/lib/content.mjs`. Notes are
+  written as `::: warning Title` … `:::` (also `tip`, `danger`). Styles:
+  `css/dfx-content.css`.
+- Links between these pages are absolute paths without `.html`, for example
+  `/legal/de/tnc#gebuhren`. Images belong in `images/docs/`.
+- A heading's text determines its anchor. These anchors were public on
+  docs.dfx.swiss and are linked from elsewhere, so every one of them has to stay.
+  When you reword such a heading, put `<a id="old-anchor"></a>` in front of it.
+- `npm run check:parity` compares the pages with docs.dfx.swiss as it was when its
+  content moved here (`scripts/fixtures/`). It proves the move and is no gate: an
+  intended change of a text makes it fail.
 
 ## What not to touch
 
@@ -50,16 +79,19 @@ checks**, so a PR that breaks any one of them cannot be merged.
 | ----------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Formatting        | `npm run format:check`  | Prettier formatting of the maintained code (the Webflow export and vendored assets are ignored)                                                       |
 | HTML validity     | `npm run validate:html` | Valid markup on every page                                                                                                                            |
+| Generated pages   | `npm run check:content` | `legal/` and `help/` match their sources in `content/`, none missing or left over, and every anchor of docs.dfx.swiss still exists                    |
 | Site completeness | `npm run check:site`    | i18n key parity across de/en/fr/it, every `data-i18n` key translated, valid JSON/JSON-LD, internal links, sitemap, per-page `lang`/canonical/`og:url` |
 | Unit coverage     | `npm run test:coverage` | 100% line/branch/function/statement coverage of the extracted browser logic (`js/lib/**`)                                                             |
 | Visual regression | `npm run e2e:docker`    | Every view in the visual matrix (page × viewport × language × interactive state) matches its committed baseline, then `check:visual`                  |
 
-`npm run check` runs the first four locally in one go. The visual gate runs in a
+`npm run check` runs the first five locally in one go. The visual gate runs in a
 pinned container (see below).
 
 ### CI
 
-- **Quality** (`.github/workflows/quality.yml`) — the first four gates.
+- **Quality** (`.github/workflows/quality.yml`) — formatting, HTML validity, site
+  completeness and unit coverage. `check:content` is not part of the workflow yet;
+  run it locally with `npm run check`.
 - **Screenshots** (`.github/workflows/visual.yml`) — the visual gate, in the
   pinned Playwright container.
 
