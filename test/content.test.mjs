@@ -88,6 +88,15 @@ describe('rendering', () => {
     expect(heading.querySelector('a').getAttribute('href')).toBe('#a-b-c');
   });
 
+  it('renders one level-1 heading and any further one as level 2', () => {
+    const content = render('# A\n\n## B\n\n# C');
+    expect([...content.children].map((heading) => `${heading.tagName} ${heading.id}`)).toEqual([
+      'H1 a',
+      'H2 b',
+      'H2 c',
+    ]);
+  });
+
   it('opens external links in a new tab and internal ones in place', () => {
     const [external, internal] = render('[a](https://example.com) [b](/help/de/)').querySelectorAll(
       'a',

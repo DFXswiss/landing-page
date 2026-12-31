@@ -107,6 +107,7 @@ export function uniqueSlug(slug, used) {
 function headingPlugin(md) {
   md.core.ruler.push('dfx_heading_ids', (state) => {
     const used = new Set();
+    let hasPageHeading = false;
     state.tokens.forEach((token, index) => {
       if (token.type !== 'heading_open') return;
       const title = state.tokens[index + 1].children
@@ -114,6 +115,12 @@ function headingPlugin(md) {
         .map((child) => child.content)
         .join('');
       token.attrSet('id', uniqueSlug(slugify(title), used));
+      // A page has one level-1 heading; the FAQ source has a second one.
+      if (token.tag === 'h1' && hasPageHeading) {
+        token.tag = 'h2';
+        state.tokens[index + 2].tag = 'h2';
+      }
+      if (token.tag === 'h1') hasPageHeading = true;
     });
   });
   // The permalink carries no text of its own: its "#" comes from the stylesheet.
