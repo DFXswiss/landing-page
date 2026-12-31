@@ -1,11 +1,13 @@
 (function() {
   var SUPPORTED = ['de','en','fr','it'];
+  var pathLang = window.DfxI18nCore.langFromPath(window.location.pathname, SUPPORTED);
 
   function getLang() {
     var params = new URLSearchParams(window.location.search);
     var storedLang = null;
     try { storedLang = localStorage.getItem('dfx-lang'); } catch(e) { storedLang = null; }
     return window.DfxI18nCore.resolveLang({
+      pathLang: pathLang,
       urlLang: params.get('lang'),
       storedLang: storedLang,
       navigatorLang: navigator.language,
@@ -45,11 +47,14 @@
     });
   }
 
-  // Update docs.dfx.swiss footer links to match current language
-  function updateDocsLinks() {
-    var links = document.querySelectorAll('a[href*="docs.dfx.swiss"]');
+  // Point links to the per-language pages (/legal/<lang>/…, /help/<lang>/…) at the
+  // current language. On such a page itself every link is served with the language
+  // its text intends (a legal text may name another one), so nothing is rewritten.
+  function updateContentLinks() {
+    if (pathLang !== null) return;
+    var links = document.querySelectorAll('a[href*="/legal/"], a[href*="/help/"]');
     links.forEach(function(link) {
-      link.setAttribute('href', window.DfxI18nCore.rewriteDocsLink(link.getAttribute('href'), lang));
+      link.setAttribute('href', window.DfxI18nCore.rewriteContentLink(link.getAttribute('href'), lang));
     });
   }
 
@@ -117,7 +122,7 @@
 
     // Update links
     updateAppLinks();
-    updateDocsLinks();
+    updateContentLinks();
 
     // Show content after translations are applied
     document.documentElement.style.visibility = '';
@@ -149,7 +154,9 @@
 
   // Language switcher and active state
   document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.switcher_link').forEach(function(link) {
+    // A data-lang-link is a plain link to the same page in another language; its
+    // path decides the language there, so it needs no ?lang= handling.
+    document.querySelectorAll('.switcher_link:not([data-lang-link])').forEach(function(link) {
       link.addEventListener('click', function(e) {
         e.preventDefault();
         var newLang = this.getAttribute('lang');

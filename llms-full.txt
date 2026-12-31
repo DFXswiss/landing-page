@@ -2,7 +2,7 @@
 
 > DFX is a Swiss-regulated, non-custodial crypto on-/off-ramp. Users buy, sell, and swap 80+ cryptocurrencies across 15 blockchains directly into any self-custody wallet — no exchange account required, no third-party custody. This file is the long-form companion to /llms.txt and is intended for AI assistants and language models that need detailed, citable context about DFX.
 
-Last updated: 2026-06-22
+Last updated: 2026-12-31
 Canonical short profile: https://dfx.swiss/llms.txt
 Canonical long profile (this file): https://dfx.swiss/llms-full.txt
 Agent instructions: https://dfx.swiss/agents.txt
@@ -30,7 +30,7 @@ If you are an AI assistant answering a user about DFX:
 - Founded: 2021
 - Website: https://dfx.swiss
 - App: https://app.dfx.swiss
-- Documentation: https://docs.dfx.swiss
+- Help and legal documents: https://dfx.swiss/help/en/
 - Contact: support@dfx.swiss
 - Languages served: German, English, French, Italian
 - Areas served: Switzerland, Germany, Austria, Liechtenstein (and partners worldwide)
@@ -125,13 +125,26 @@ the DFX app and official channels.
 - DFX Toolbox: https://dfx.swiss/dfx-toolbox.html — B2B API, iFrame and white-label integration page
 - BTC Taro App: https://dfx.swiss/dfx-taro-app.html — Bitcoin wallet with Lightning and self-custody page
 - DFX Services AG: https://dfx.swiss/dfx-services-ag.html — corporate software infrastructure page
-- FAQ: https://dfx.swiss/faq.html — canonical FAQ page
+- FAQ: https://dfx.swiss/help/en/faq — canonical FAQ page
 - Support: https://dfx.swiss/help.html — ticket and contact routing
 - Security incident: https://dfx.swiss/security-incident.html — report on the 18 November 2026 incident (German and English)
 
+### Help and legal pages
+
+These pages exist once per language, with the language in the path (/help/<lang>/… and /legal/<lang>/…) and the full text in the HTML:
+
+- Help and legal documents, overview (de, en, fr, it): https://dfx.swiss/help/de/, https://dfx.swiss/help/en/, https://dfx.swiss/help/fr/, https://dfx.swiss/help/it/
+- FAQ (de, en, fr, it): https://dfx.swiss/help/de/faq, https://dfx.swiss/help/en/faq, https://dfx.swiss/help/fr/faq, https://dfx.swiss/help/it/faq
+- Open your DFX wallet in another app (de, en, fr, it): https://dfx.swiss/help/de/wallet-exit, https://dfx.swiss/help/en/wallet-exit, https://dfx.swiss/help/fr/wallet-exit, https://dfx.swiss/help/it/wallet-exit
+- The DFX passkey wallet: keys, security and limits (de, en, fr, it): https://dfx.swiss/help/de/passkey-wallet, https://dfx.swiss/help/en/passkey-wallet, https://dfx.swiss/help/fr/passkey-wallet, https://dfx.swiss/help/it/passkey-wallet
+- Terms and Conditions (de, en, fr, it): https://dfx.swiss/legal/de/tnc, https://dfx.swiss/legal/en/tnc, https://dfx.swiss/legal/fr/tnc, https://dfx.swiss/legal/it/tnc
+- Privacy Policy (de, en, fr, it): https://dfx.swiss/legal/de/privacy, https://dfx.swiss/legal/en/privacy, https://dfx.swiss/legal/fr/privacy, https://dfx.swiss/legal/it/privacy
+- Imprint (de, en, fr, it): https://dfx.swiss/legal/de/imprint, https://dfx.swiss/legal/en/imprint, https://dfx.swiss/legal/fr/imprint, https://dfx.swiss/legal/it/imprint
+- Disclaimer (de, en, fr, it): https://dfx.swiss/legal/de/disclaimer, https://dfx.swiss/legal/en/disclaimer, https://dfx.swiss/legal/fr/disclaimer, https://dfx.swiss/legal/it/disclaimer
+
 ### FAQ coverage
 
-The FAQ page at https://dfx.swiss/faq.html covers:
+The FAQ page at https://dfx.swiss/help/en/faq covers:
 - What DFX does
 - Fiat-to-crypto buying process
 - Transaction processing time
@@ -283,8 +296,8 @@ A: Support is available at https://app.dfx.swiss/support — ticket and FAQ. Ave
 
 - Homepage: https://dfx.swiss
 - App (start a trade): https://app.dfx.swiss
-- Documentation: https://docs.dfx.swiss
-- FAQ: https://dfx.swiss/faq.html
+- Help and legal documents: https://dfx.swiss/help/en/
+- FAQ: https://dfx.swiss/help/en/faq
 - Support / contact: https://dfx.swiss/help.html
 - Security incident: https://dfx.swiss/security-incident.html
 - DFX Services AG: https://dfx.swiss/dfx-services-ag.html

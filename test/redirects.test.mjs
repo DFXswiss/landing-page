@@ -46,6 +46,35 @@ describe('_redirects: /app entry points', () => {
   });
 });
 
+describe('_redirects: legal and help pages', () => {
+  test.each([
+    ['/terms-and-conditions', '/legal/en/tnc'],
+    ['/privacy-policy', '/legal/en/privacy'],
+    ['/imprint', '/legal/en/imprint'],
+    ['/faq', '/help/en/faq'],
+    ['/faq.html', '/help/en/faq'],
+  ])('redirects %s to %s with status 301', (source, target) => {
+    const rule = findMatchingRule(root, source);
+    expect(rule.target).toBe(target);
+    expect(rule.status).toBe(301);
+  });
+
+  const pages = ['de', 'en', 'fr', 'it'].flatMap((lang) => [
+    ...['disclaimer', 'tnc', 'privacy', 'imprint'].map((page) => `/legal/${lang}/${page}`),
+    ...['', 'faq', 'wallet-exit', 'passkey-wallet'].map((page) => `/help/${lang}/${page}`),
+  ]);
+
+  test.each(pages)('no rule catches %s', (pathname) => {
+    expect(findMatchingRule(root, pathname)).toBeUndefined();
+  });
+
+  test('the legacy language prefixes still redirect to the homepage', () => {
+    for (const pathname of ['/de', '/en/', '/fr/some/page', '/it/faq']) {
+      expect(findMatchingRule(root, pathname).target).toBe('/');
+    }
+  });
+});
+
 describe('_redirects: target placeholders', () => {
   test('every :placeholder used in a rule target is declared in that rule’s own source', () => {
     const rules = loadRedirectRules(root);

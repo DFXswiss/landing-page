@@ -15,7 +15,7 @@
     'ttclid',
     'li_fat_id'
   ];
-  var INTERNAL_PATH_RE = /^(\/)?(index|dfx-services|dfx-toolbox|dfx-taro-app|dfx-services-ag|faq|help)\.html$/;
+  var INTERNAL_PATH_RE = /^(\/)?((index|dfx-services|dfx-toolbox|dfx-taro-app|dfx-services-ag|help)\.html|(legal|help)\/(de|en|fr|it)\/[a-z-]*)$/;
 
   function clean(value) {
     if (!value) return '';

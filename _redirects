@@ -10,9 +10,13 @@
 /:path/app                https://api.dfx.swiss/v1/app?orig=:path               301
 
 # Legacy doc pages
-/terms-and-conditions     https://docs.dfx.swiss/en/tnc.html                    301
-/privacy-policy           https://docs.dfx.swiss/en/privacy.html                301
-/imprint                  https://docs.dfx.swiss/en/imprint.html                301
+/terms-and-conditions     /legal/en/tnc                                         301
+/privacy-policy           /legal/en/privacy                                     301
+/imprint                  /legal/en/imprint                                     301
+
+# Former FAQ page
+/faq                      /help/en/faq                                          301
+/faq.html                 /help/en/faq                                          301
 
 # Legacy language-prefixed URLs
 /de                       /                                                     301

@@ -12,9 +12,9 @@ RewriteRule ^app/(.+)/(.+)$ https://api.dfx.swiss/v1/app/$1?code=$2 [R=301,NC,L,
 RewriteRule ^app/(.+)$ https://api.dfx.swiss/v1/app/$1 [R=301,NC,L,QSA]
 
 # Weiterleitung für alte Websiten
-RewriteRule ^terms-and-conditions https://docs.dfx.swiss/en/tnc.html [R=301,L]
-RewriteRule ^privacy-policy https://docs.dfx.swiss/en/privacy.html [R=301,L]
-RewriteRule ^imprint https://docs.dfx.swiss/en/imprint.html [R=301,L]
+RewriteRule ^terms-and-conditions https://dfx.swiss/legal/en/tnc [R=301,L]
+RewriteRule ^privacy-policy https://dfx.swiss/legal/en/privacy [R=301,L]
+RewriteRule ^imprint https://dfx.swiss/legal/en/imprint [R=301,L]
 RewriteRule ^de/ https://dfx.swiss/ [R=301,L]
 RewriteRule ^en/ https://dfx.swiss/ [R=301,L]
 RewriteRule ^fr/ https://dfx.swiss/ [R=301,L]

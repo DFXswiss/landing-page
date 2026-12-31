@@ -299,7 +299,12 @@
     if (!url) return '';
     if (url.protocol === 'mailto:') return 'email';
     if (url.hostname === 'app.dfx.swiss') return 'app';
-    if (url.hostname === 'docs.dfx.swiss') return 'docs';
+    // An in-page anchor on a legal/help page stays an anchor click.
+    if (
+      (url.origin === window.location.origin || url.hostname === 'dfx.swiss') &&
+      /^\/(legal|help)\/(de|en|fr|it)(\/|$)/.test(url.pathname) &&
+      url.pathname !== window.location.pathname
+    ) return 'docs';
     if (url.hostname.indexOf('dfx.swiss') !== -1 && /\/(buy|sell|swap|app)/.test(url.pathname)) return 'trade';
     if (element && /start|buy|sell|swap|get|app|wallet|contact|support/i.test(elementLabel(element))) return 'cta';
     return '';

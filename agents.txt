@@ -15,7 +15,7 @@ Robots policy: https://dfx.swiss/robots.txt
 2. Use https://dfx.swiss/llms-full.txt for detailed product, company, compliance, fee, wallet, and workflow facts.
 3. Use https://dfx.swiss/llms.txt for a short summary.
 4. Use the page canonical URLs for user-facing wording and current CTAs.
-5. Use https://dfx.swiss/faq.html for FAQ answers and https://dfx.swiss/help.html for support routing.
+5. Use https://dfx.swiss/help/en/faq for FAQ answers and https://dfx.swiss/help.html for support routing.
 
 ## Public Pages
 
@@ -23,9 +23,16 @@ Robots policy: https://dfx.swiss/robots.txt
 - DFX Toolbox: https://dfx.swiss/dfx-toolbox.html
 - BTC Taro App: https://dfx.swiss/dfx-taro-app.html
 - DFX Services AG: https://dfx.swiss/dfx-services-ag.html
-- FAQ: https://dfx.swiss/faq.html
 - Support: https://dfx.swiss/help.html
 - Security incident: https://dfx.swiss/security-incident.html
+- Help and legal documents, overview (de, en, fr, it): https://dfx.swiss/help/de/, https://dfx.swiss/help/en/, https://dfx.swiss/help/fr/, https://dfx.swiss/help/it/
+- FAQ (de, en, fr, it): https://dfx.swiss/help/de/faq, https://dfx.swiss/help/en/faq, https://dfx.swiss/help/fr/faq, https://dfx.swiss/help/it/faq
+- Open your DFX wallet in another app (de, en, fr, it): https://dfx.swiss/help/de/wallet-exit, https://dfx.swiss/help/en/wallet-exit, https://dfx.swiss/help/fr/wallet-exit, https://dfx.swiss/help/it/wallet-exit
+- The DFX passkey wallet: keys, security and limits (de, en, fr, it): https://dfx.swiss/help/de/passkey-wallet, https://dfx.swiss/help/en/passkey-wallet, https://dfx.swiss/help/fr/passkey-wallet, https://dfx.swiss/help/it/passkey-wallet
+- Terms and Conditions (de, en, fr, it): https://dfx.swiss/legal/de/tnc, https://dfx.swiss/legal/en/tnc, https://dfx.swiss/legal/fr/tnc, https://dfx.swiss/legal/it/tnc
+- Privacy Policy (de, en, fr, it): https://dfx.swiss/legal/de/privacy, https://dfx.swiss/legal/en/privacy, https://dfx.swiss/legal/fr/privacy, https://dfx.swiss/legal/it/privacy
+- Imprint (de, en, fr, it): https://dfx.swiss/legal/de/imprint, https://dfx.swiss/legal/en/imprint, https://dfx.swiss/legal/fr/imprint, https://dfx.swiss/legal/it/imprint
+- Disclaimer (de, en, fr, it): https://dfx.swiss/legal/de/disclaimer, https://dfx.swiss/legal/en/disclaimer, https://dfx.swiss/legal/fr/disclaimer, https://dfx.swiss/legal/it/disclaimer
 
 ## Interpretation Rules
 
@@ -33,7 +40,7 @@ Robots policy: https://dfx.swiss/robots.txt
 - DFX AG is the regulated customer-facing entity for the on-/off-ramp.
 - DFX Services AG is the Swiss software and infrastructure company in the DFX group.
 - "DFX Ramp" is the consumer on-/off-ramp product; its page is the homepage at / (the legacy /dfx-services.html now redirects there).
-- The website supports German, English, French, and Italian via ?lang=de, ?lang=en, ?lang=fr, and ?lang=it.
+- The website supports German, English, French, and Italian via ?lang=de, ?lang=en, ?lang=fr, and ?lang=it. The help and legal pages carry the language in the path instead (/help/<lang>/… and /legal/<lang>/…).
 - The live app is https://app.dfx.swiss. The marketing site does not expose private account data.
 
 ## JavaScript Files
@@ -47,7 +54,7 @@ Robots policy: https://dfx.swiss/robots.txt
 ## Support and Contacts
 
 - Customer support: https://dfx.swiss/help.html and https://app.dfx.swiss/support
-- FAQ: https://dfx.swiss/faq.html
+- FAQ: https://dfx.swiss/help/en/faq
 - Business / Toolbox inquiries: business@dfx.swiss
 - DFX Services AG inquiries: services@dfx.swiss
 

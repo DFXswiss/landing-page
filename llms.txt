@@ -12,7 +12,7 @@ DFX.swiss is a Swiss crypto infrastructure provider that helps people and busine
 - Website: https://dfx.swiss/
 - App / user interface: https://app.dfx.swiss/
 - Support: https://app.dfx.swiss/support
-- Documentation: https://docs.dfx.swiss/
+- Help and legal documents: https://dfx.swiss/help/en/
 - API documentation / Swagger: https://api.dfx.swiss/
 - API repository: https://github.com/DFXswiss/api
 - Open CryptoPay website: https://opencryptopay.io/
@@ -276,10 +276,14 @@ It enables direct wallet-to-merchant crypto payments, supports multiple chains/a
 - DFX homepage / DFX Ramp: https://dfx.swiss/
 - DFX Toolbox: https://dfx.swiss/dfx-toolbox.html
 - BTC Taro: https://dfx.swiss/dfx-taro-app.html
-- FAQ: https://docs.dfx.swiss/en/faq.html
-- Terms and Conditions: https://docs.dfx.swiss/en/tnc.html
-- Privacy Policy: https://docs.dfx.swiss/en/privacy.html
-- Imprint: https://docs.dfx.swiss/en/imprint.html
+- Help and legal documents, overview (de, en, fr, it): https://dfx.swiss/help/de/, https://dfx.swiss/help/en/, https://dfx.swiss/help/fr/, https://dfx.swiss/help/it/
+- FAQ (de, en, fr, it): https://dfx.swiss/help/de/faq, https://dfx.swiss/help/en/faq, https://dfx.swiss/help/fr/faq, https://dfx.swiss/help/it/faq
+- Open your DFX wallet in another app (de, en, fr, it): https://dfx.swiss/help/de/wallet-exit, https://dfx.swiss/help/en/wallet-exit, https://dfx.swiss/help/fr/wallet-exit, https://dfx.swiss/help/it/wallet-exit
+- The DFX passkey wallet: keys, security and limits (de, en, fr, it): https://dfx.swiss/help/de/passkey-wallet, https://dfx.swiss/help/en/passkey-wallet, https://dfx.swiss/help/fr/passkey-wallet, https://dfx.swiss/help/it/passkey-wallet
+- Terms and Conditions (de, en, fr, it): https://dfx.swiss/legal/de/tnc, https://dfx.swiss/legal/en/tnc, https://dfx.swiss/legal/fr/tnc, https://dfx.swiss/legal/it/tnc
+- Privacy Policy (de, en, fr, it): https://dfx.swiss/legal/de/privacy, https://dfx.swiss/legal/en/privacy, https://dfx.swiss/legal/fr/privacy, https://dfx.swiss/legal/it/privacy
+- Imprint (de, en, fr, it): https://dfx.swiss/legal/de/imprint, https://dfx.swiss/legal/en/imprint, https://dfx.swiss/legal/fr/imprint, https://dfx.swiss/legal/it/imprint
+- Disclaimer (de, en, fr, it): https://dfx.swiss/legal/de/disclaimer, https://dfx.swiss/legal/en/disclaimer, https://dfx.swiss/legal/fr/disclaimer, https://dfx.swiss/legal/it/disclaimer
 - Support: https://app.dfx.swiss/support
 - App: https://app.dfx.swiss/
 - API Swagger: https://api.dfx.swiss/

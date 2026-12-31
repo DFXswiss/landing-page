@@ -10,14 +10,19 @@
   'use strict';
 
   // Resolve the active language from the candidates the page can offer, in
-  // priority order: explicit ?lang= → stored choice → browser language → the
-  // explicit default. A candidate only wins if it is in `supported`.
+  // priority order: language of the page's own path (see langFromPath; absent on
+  // pages that exist once for all languages) → explicit ?lang= → stored choice →
+  // browser language → the explicit default. A candidate only wins if it is in
+  // `supported`.
   // `navigatorLang` is the raw navigator.language string (always present in a
   // browser); an empty string simply means "no preference" and falls through.
   function resolveLang(options) {
     var supported = options.supported;
     var browserLang = options.navigatorLang.slice(0, 2);
 
+    if (options.pathLang && supported.indexOf(options.pathLang) !== -1) {
+      return options.pathLang;
+    }
     if (options.urlLang && supported.indexOf(options.urlLang) !== -1) {
       return options.urlLang;
     }
@@ -43,16 +48,32 @@
     }
   }
 
-  // Rewrite the language segment of a docs.dfx.swiss link (.../docs.dfx.swiss/de/
-  // → .../docs.dfx.swiss/<lang>/). Returns the href unchanged when it has no
-  // language segment.
-  function rewriteDocsLink(href, lang) {
-    return href.replace(/docs\.dfx\.swiss\/[a-z]{2}\//, 'docs.dfx.swiss/' + lang + '/');
+  // Rewrite the language segment of a link to a per-language content page
+  // (/legal/en/tnc → /legal/<lang>/tnc, /help/en/#top → /help/<lang>/#top),
+  // root-relative or absolute on https://dfx.swiss. Returns any other href
+  // unchanged.
+  function rewriteContentLink(href, lang) {
+    return href.replace(
+      /^((?:https:\/\/dfx\.swiss)?\/(?:legal|help)\/)[a-z]{2}(?=[/?#]|$)/,
+      '$1' + lang,
+    );
+  }
+
+  // Derive the language of a per-language content page from its pathname
+  // (/legal/<lang>/…, /help/<lang>/…). Returns null for every other page and for
+  // a language that is not in `supported`.
+  function langFromPath(pathname, supported) {
+    var match = pathname.match(/^\/(?:legal|help)\/([a-z]{2})(?:\/|$)/);
+    if (match && supported.indexOf(match[1]) !== -1) {
+      return match[1];
+    }
+    return null;
   }
 
   global.DfxI18nCore = {
     resolveLang: resolveLang,
     rewriteAppLink: rewriteAppLink,
-    rewriteDocsLink: rewriteDocsLink,
+    rewriteContentLink: rewriteContentLink,
+    langFromPath: langFromPath,
   };
 })(window);
