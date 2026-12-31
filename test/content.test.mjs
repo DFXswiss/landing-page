@@ -5,6 +5,7 @@ import {
   mapDocsLinks,
   mapDocsUrl,
   outputPath,
+  renderPage,
   restoreDocsLinks,
   slugify,
   sourcePath,
@@ -126,6 +127,36 @@ describe('fillTemplate', () => {
 
   it('fails for a missing value', () => {
     expect(() => fillTemplate('{{t:a}}', {}, {})).toThrow('no value for {{t:a}}');
+  });
+});
+
+describe('renderPage', () => {
+  const texts = { title: 'Title & more', description: 'Description' };
+  const meta = { en: { index: texts, privacy: texts } };
+  const render = (markdown, template) =>
+    renderPage({ name: 'privacy', lang: 'en', markdown, meta, dictionary: {}, template });
+
+  it('fills in the language, the URLs and the marked language link', () => {
+    const html = render(
+      '# T',
+      '{{lang}} {{title}} {{url}} {{path_de}}{{current_de}}{{current_en}}',
+    );
+    expect(html).toContain(
+      'en Title &amp; more https://dfx.swiss/legal/en/privacy /legal/de/privacy aria-current="true"',
+    );
+    const alternates = render('# T', '{{alternates}}').match(/hreflang="[^"]+" href="[^"]+"/g);
+    expect(alternates).toHaveLength(5);
+    expect(alternates[4]).toBe('hreflang="x-default" href="https://dfx.swiss/legal/en/privacy"');
+  });
+
+  it('adds a hidden page heading only when the source has none', () => {
+    expect(render('# T', '{{pageHeading}}')).not.toContain('<h1');
+    expect(render('#T', '{{pageHeading}}')).toContain('Title &amp; more</h1>');
+  });
+
+  it('lifts the id rule of html-validate only for ids with a leading underscore', () => {
+    expect(render('# T\n\n## 1. A', '{{body}}')).toContain('html-validate-disable-block valid-id');
+    expect(render('# T\n\n## A', '{{body}}')).not.toContain('html-validate');
   });
 });
 

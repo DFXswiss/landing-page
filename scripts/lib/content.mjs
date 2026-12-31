@@ -232,7 +232,11 @@ export function renderPage({ name, lang, markdown, meta, dictionary, template })
       )
       .join('\n  '),
     structuredData: JSON.stringify(structuredData, null, 2).replace(/</g, '\\u003c'),
-    body: body.trimEnd(),
+    // Anchors of numbered headings start with "_" on docs.dfx.swiss and must stay.
+    body:
+      (/<h[1-6] id="_/.test(body)
+        ? '<!-- [html-validate-disable-block valid-id -- anchors taken over from docs.dfx.swiss] -->\n'
+        : '') + body.trimEnd(),
     // Not every source starts with a level-1 heading; the page still needs one.
     pageHeading: /<h1[ >]/.test(body)
       ? ''
