@@ -20,7 +20,8 @@ const INCIDENT_SUPPORT_DE = 'Fragen: Support-Ticket erstellen';
 const INCIDENT_SUPPORT_EN = 'Questions: Open a support ticket';
 const INCIDENT_X_DE = 'Meldung von DFX vom 18. November 2026: DFX on X';
 const INCIDENT_X_EN = 'DFX announcement of 18 November 2026: DFX on X';
-const SUPPORT_HREF = 'https://app.dfx.swiss/support/tickets';
+// js/i18n.js adds the language of the page to every app.dfx.swiss link.
+const SUPPORT_HREF_DE = 'https://app.dfx.swiss/support/tickets?lang=de';
 
 const SHOP_FILTERS = {
   activities: ['daily', 'within7Days', 'within30Days', 'olderThan30Days', 'none'],
@@ -211,7 +212,7 @@ test.describe('client behavior', () => {
     test('shows the German h1, both sections in order, both amounts and the address in each section', async ({
       page,
     }) => {
-      await page.goto('/security-incident.html');
+      await page.goto('/security-incident.html?lang=de');
       await page.waitForFunction(visibilityRestored);
 
       await expect(page.locator('h1')).toHaveCount(1);
@@ -255,11 +256,11 @@ test.describe('client behavior', () => {
       await expect(english(page)).not.toContainText(
         'Over the next few hours we will first switch support back on, then the buy option and after that the sell option.',
       );
-      await expect(german(page).locator(`a[href="${SUPPORT_HREF}"]`)).toHaveCount(1);
-      await expect(english(page).locator(`a[href="${SUPPORT_HREF}"]`)).toHaveCount(1);
+      await expect(german(page).locator(`a[href="${SUPPORT_HREF_DE}"]`)).toHaveCount(1);
+      await expect(english(page).locator(`a[href="${SUPPORT_HREF_DE}"]`)).toHaveCount(1);
 
       const color = (locator) => locator.evaluate((node) => getComputedStyle(node).color);
-      const supportLinkColor = await color(german(page).locator(`a[href="${SUPPORT_HREF}"]`));
+      const supportLinkColor = await color(german(page).locator(`a[href="${SUPPORT_HREF_DE}"]`));
       const jumpLinkColor = await color(jumpLinks(page).filter({ hasText: 'Deutsch' }));
       expect(supportLinkColor).toBe(jumpLinkColor);
       expect(supportLinkColor).not.toBe('rgb(0, 0, 238)');
