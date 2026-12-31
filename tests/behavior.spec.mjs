@@ -685,3 +685,123 @@ test.describe('client behavior', () => {
     });
   });
 });
+
+// Pages generated from content/, on every viewport: their anchors depend on the
+// height of the navigation bar and on the scroll container of the page.
+test.describe('generated legal and help pages', () => {
+  const languageLink = (page, lang) =>
+    page.locator(`.dfx-content__languages [data-lang-link="${lang}"]`);
+  const storedLang = (page) => page.evaluate(() => localStorage.getItem('dfx-lang'));
+
+  test.beforeEach(async ({ page }) => {
+    await blockExternalNoise(page);
+  });
+
+  for (const [path, anchor] of [
+    ['/help/de/faq', 'bitcoin'],
+    ['/help/de/faq', 'personliche-iban'], // "Persönliche IBAN"
+    ['/legal/en/tnc', 'fees'],
+  ]) {
+    test(`${path}#${anchor} opens with the heading visible below the navigation bar`, async ({
+      page,
+    }) => {
+      await page.goto(`${path}#${anchor}`);
+      await page.waitForFunction(visibilityRestored);
+      const position = () =>
+        page.evaluate((id) => {
+          const heading = document.getElementById(id).getBoundingClientRect();
+          const navbar = document.querySelector('.navbar').getBoundingClientRect();
+          return {
+            scrolled: window.scrollY > 0,
+            belowNavbar: heading.top >= navbar.bottom,
+            inUpperHalf: heading.bottom <= window.innerHeight / 2,
+          };
+        }, anchor);
+      await expect.poll(position).toEqual({ scrolled: true, belowNavbar: true, inUpperHalf: true });
+    });
+  }
+
+  for (const [from, to] of [
+    ['/legal/de/tnc', '/legal/en/tnc'],
+    ['/help/de/', '/help/en/'],
+  ]) {
+    test(`the language links of ${from} lead to the same page in the other languages`, async ({
+      page,
+    }) => {
+      await page.goto(from);
+      await page.waitForFunction(visibilityRestored);
+      for (const lang of ['de', 'en', 'fr', 'it']) {
+        const targets = await page
+          .locator(`[data-lang-link="${lang}"]`)
+          .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+        expect(targets.length).toBeGreaterThan(0);
+        expect(new Set(targets)).toEqual(new Set([from.replace('/de/', `/${lang}/`)]));
+      }
+      await expect(languageLink(page, 'de')).toHaveAttribute('aria-current', 'true');
+
+      await languageLink(page, 'en').click();
+      await page.waitForURL((url) => url.pathname === to);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(languageLink(page, 'en')).toHaveAttribute('aria-current', 'true');
+    });
+  }
+
+  test('navigation and footer are in the language of the path, whatever ?lang= says', async ({
+    page,
+  }) => {
+    await page.goto('/legal/en/privacy?lang=de');
+    await page.waitForFunction(visibilityRestored);
+    // The document is served in English; wait until i18n.js has run on top of it.
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.nav-menu [data-i18n="nav.support"]')).toHaveText(en['nav.support']);
+    await expect(page.locator('.footer [data-i18n="footer.imprint"]')).toHaveText(
+      en['footer.imprint'],
+    );
+    await expect(page.locator('.footer [data-i18n="footer.imprint"]')).toHaveAttribute(
+      'href',
+      '/legal/en/imprint',
+    );
+  });
+
+  test('viewing a page keeps the stored language, a click on a language link changes it', async ({
+    page,
+  }) => {
+    await page.goto('/?lang=it');
+    await page.waitForFunction(visibilityRestored);
+    expect(await storedLang(page)).toBe('it');
+
+    await page.goto('/legal/en/tnc');
+    await page.waitForFunction(visibilityRestored);
+    expect(await storedLang(page)).toBe('it');
+
+    await languageLink(page, 'fr').click();
+    await page.waitForURL((url) => url.pathname === '/legal/fr/tnc');
+    expect(await storedLang(page)).toBe('fr');
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    for (const [path, texts] of [
+      ['/legal/en/tnc', ['Terms and Conditions', 'Process for selling cryptocurrencies']],
+      ['/help/de/faq', ['Welche Zahlungswege akzeptiert DFX?', 'Persönliche IBAN']],
+    ]) {
+      test(`${path} shows its text, navigation and footer`, async ({ page }) => {
+        await page.goto(path);
+        const content = page.locator('#dfx-content');
+        await expect(content).toBeVisible();
+        for (const text of texts) {
+          await expect(content.getByRole('heading', { name: text, exact: true })).toBeVisible();
+        }
+        const strings = path.includes('/de/') ? de : en;
+        await expect(page.locator('.footer [data-i18n="footer.terms"]')).toHaveText(
+          strings['footer.terms'],
+        );
+      });
+    }
+  });
+});

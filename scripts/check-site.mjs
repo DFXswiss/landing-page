@@ -7,16 +7,25 @@
  *   - invalid JSON (i18n dictionaries, ai-index.json) or JSON-LD
  *   - i18n dictionaries that drift out of key parity across de/en/fr/it
  *   - a `data-i18n` key used in HTML that is missing from any language
- *   - an internal link / asset reference that does not resolve to a file
- *   - a sitemap <loc> that does not resolve, or a public page missing from it
- *   - a public page without a valid same-origin canonical, or a malformed
- *     canonical/og:url, or a missing/invalid <html lang>
+ *   - an internal link / asset reference for which Cloudflare Pages has neither a
+ *     file nor a redirect, or whose #fragment does not exist on the target page
+ *   - a sitemap that lists anything but the public pages and the AI text files
+ *   - a public page whose canonical/og:url is not its own URL, or with a
+ *     missing/invalid <html lang>
+ *   - a generated page (legal/, help/) whose <html lang> or hreflang alternates do
+ *     not fit its path, or that loads an image from another host
+ *   - a file that still names the retired docs.dfx.swiss
+ *
+ * "npm run check:site" runs "npm run check:content" first, so that the committed
+ * generated pages are known to match their sources in content/.
  *
  * Unused i18n keys are reported as warnings (they do not fail the build).
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { loadRedirectMatchers } from './lib/redirects.mjs';
+import { DEFAULT_LANG, LANGS, PAGES, outputPath, urlPath } from './lib/content.mjs';
+import { resolvePagesPath } from './lib/pages-routing.mjs';
+import { findMatchingRule, loadRedirectRules } from './lib/redirects.mjs';
 
 const root = process.cwd();
 const errors = [];
@@ -25,7 +34,48 @@ const fail = (msg) => errors.push(msg);
 const warn = (msg) => warnings.push(msg);
 const read = (file) => readFileSync(join(root, file), 'utf8');
 
-const LANGS = ['de', 'en', 'fr', 'it'];
+// Links that were already dead in the text taken over from the former docs site.
+// That text is kept as it is, so they stay until somebody corrects the source:
+// [page, link, reason].
+const FAQ_PAGE = /^help\/(de|en|fr|it)\/faq\.html$/;
+const OLD_UPLOADS = 'https://dfx.swiss/wp-content/uploads/2022/11/';
+const DEAD_LINKS = [
+  [
+    /^help\/de\/faq\.html$/,
+    '/legal/de/tnc#prozentuale-gebuhren',
+    'the German terms have no heading "Prozentuale Gebühren"; the page opens at its top',
+  ],
+  ...[
+    '221124_DFX_Seedphrase_Template_EN.pdf',
+    'Bitcoin-Wallet-Beta-Kaufen.mp4',
+    'Bitcoin-Wallet-Beta-Verkaufen1.mp4',
+  ].map((name) => [FAQ_PAGE, OLD_UPLOADS + name, 'upload of the former WordPress site, gone']),
+];
+
+// Files that may name the retired docs.dfx.swiss.
+const RETIRED_HOST = 'docs.dfx.swiss';
+const RETIRED_HOST_ALLOWED = [
+  [/^content\/(de|en|fr|it)\/tnc\.md$/, 'the terms name the address in their own wording'],
+  [/^legal\/(de|en|fr|it)\/tnc\.html$/, 'generated from the terms above'],
+  [/^scripts\/fixtures\/docs-text\/(de|en|fr|it)\/tnc\.txt$/, 'reference text of the terms'],
+  [/^scripts\/lib\/content\.mjs$/, 'maps links of the former docs site to the new pages'],
+  [/^test\/content\.test\.mjs$/, 'tests that mapping'],
+  [/^scripts\/check-content-parity\.mjs$/, 'compares the pages with the former docs site'],
+  [/^scripts\/check-site\.mjs$/, 'this check'],
+  [/^CONTRIBUTING\.md$/, 'explains the public anchors and the comparison'],
+];
+const NOT_IN_REPOSITORY = new Set([
+  '.git',
+  '.wrangler',
+  'node_modules',
+  'coverage',
+  'playwright-report',
+  'test-results',
+]);
+
+// Listed in the sitemap beside the pages.
+const SITEMAP_TEXT_FILES = ['/llms.txt', '/llms-full.txt', '/agents.txt', '/ai-index.json'];
+
 // Pages excluded from the public-page invariants (sitemap, canonical) but still
 // JSON-LD/link checked:
 //   - analytics.html: internal, non-indexed dashboard
@@ -33,10 +83,33 @@ const LANGS = ['de', 'en', 'fr', 'it'];
 //     homepage is now the "DFX Ramp" landing); kept for history, not indexed.
 const INTERNAL_PAGES = new Set(['analytics.html', 'dfx-services.html']);
 
-const htmlFiles = readdirSync(root)
-  .filter((file) => extname(file) === '.html')
-  .sort();
+function listFiles(dir) {
+  const files = [];
+  for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
+    if (NOT_IN_REPOSITORY.has(entry.name)) continue;
+    const path = dir === '' ? entry.name : `${dir}/${entry.name}`;
+    if (entry.isDirectory()) files.push(...listFiles(path));
+    else if (entry.isFile()) files.push(path);
+  }
+  return files;
+}
+
+const generatedPages = new Map(
+  PAGES.flatMap(({ name }) => LANGS.map((lang) => [outputPath(name, lang), { name, lang }])),
+);
+const htmlFiles = [
+  ...readdirSync(root).filter((file) => extname(file) === '.html'),
+  ...['legal', 'help'].flatMap(listFiles).filter((file) => extname(file) === '.html'),
+].sort();
 const publicPages = htmlFiles.filter((file) => !INTERNAL_PAGES.has(file));
+
+// The public URL path of a page. The older pages are linked and indexed with
+// ".html", the generated ones as Cloudflare Pages serves them.
+function pagePath(file) {
+  const generated = generatedPages.get(file);
+  if (generated) return urlPath(generated.name, generated.lang);
+  return file === 'index.html' ? '/' : `/${file}`;
+}
 
 // --- origin -----------------------------------------------------------------
 // Derive the canonical origin from index.html instead of hard-coding it, so the
@@ -60,22 +133,21 @@ if (!indexCanonical) {
 }
 const ORIGIN = indexCanonical ? new URL(indexCanonical).origin : null;
 
-// --- path resolution (mirrors scripts/dev-server.mjs / Cloudflare Pages) -----
-function resolvesToFile(pathname) {
+// --- path resolution (same rules as scripts/dev-server.mjs / Cloudflare Pages) -
+const isSiteFile = (path) => existsSync(join(root, path)) && statSync(join(root, path)).isFile();
+
+// The file served for a URL path, after Pages' own redirects (/help/de -> /help/de/),
+// or null. `pathname` comes from a parsed URL, so it holds no "..".
+function servedFile(pathname) {
   let decoded;
   try {
-    decoded = decodeURIComponent(pathname.split('#')[0].split('?')[0]);
+    decoded = decodeURIComponent(pathname);
   } catch {
-    return false;
+    return null;
   }
-  let rel = decoded.replace(/^\/+/, '');
-  if (rel === '') rel = 'index.html';
-  let target = join(root, rel);
-  if (!target.startsWith(root)) return false;
-  if (existsSync(target) && statSync(target).isDirectory()) {
-    target = join(target, 'index.html');
-  }
-  return existsSync(target) && statSync(target).isFile();
+  const target = resolvePagesPath(decoded, isSiteFile);
+  if (target === null) return null;
+  return target.redirect === undefined ? target.file : servedFile(encodeURI(target.redirect));
 }
 
 // --- 1. JSON validity + load dictionaries -----------------------------------
@@ -141,38 +213,64 @@ for (const key of usedKeys) {
 
 // --- 5. internal links / asset references resolve ----------------------------
 // A same-origin path is valid if it maps to a file OR matches a _redirects rule
-// (Cloudflare Pages serves those as 301s, not 404s).
-const redirectMatchers = loadRedirectMatchers(root);
-const isRedirected = (pathname) => redirectMatchers.some((re) => re.test(pathname));
+// (Cloudflare Pages serves those as 301s, not 404s). A #fragment has to exist on
+// the page that is finally served.
+const anchorsByFile = new Map();
+function hasAnchor(file, id) {
+  if (!anchorsByFile.has(file)) {
+    const ids = [...read(file).matchAll(/\s(?:id|name)=["']([^"']+)["']/g)];
+    anchorsByFile.set(file, new Set(ids.map((match) => match[1])));
+  }
+  return anchorsByFile.get(file).has(id);
+}
+
+const usedDeadLinks = new Set();
+function failLink(file, raw, message) {
+  const exception = DEAD_LINKS.find(([page, link]) => page.test(file) && link === raw);
+  if (exception === undefined) fail(`${file}: ${message} — "${raw}"`);
+  else usedDeadLinks.add(exception);
+}
 
 function checkReference(file, value) {
   const raw = value.trim();
-  if (!raw) return;
-  if (/^(mailto:|tel:|javascript:|data:|#)/i.test(raw)) return;
-  if (/^\/\//.test(raw)) return; // protocol-relative → external CDN
+  if (!raw || raw === '#') return;
+  if (/^(mailto:|tel:|javascript:|data:)/i.test(raw)) return;
 
-  let pathname;
-  if (/^https?:\/\//i.test(raw)) {
-    let url;
-    try {
-      url = new URL(raw);
-    } catch {
-      fail(`${file}: unparsable URL "${raw}"`);
-      return;
-    }
-    if (url.origin !== ORIGIN) return; // external
-    pathname = url.pathname;
-  } else {
-    pathname = ('/' + raw.replace(/^\.?\//, '')).split('#')[0].split('?')[0];
+  let url;
+  try {
+    url = new URL(raw.replaceAll('&amp;', '&'), ORIGIN + pagePath(file));
+  } catch {
+    fail(`${file}: unparsable URL "${raw}"`);
+    return;
   }
+  if (url.hostname === RETIRED_HOST) fail(`${file}: links to ${RETIRED_HOST} — "${raw}"`);
+  if (url.origin !== ORIGIN) return; // external
 
-  if (!resolvesToFile(pathname) && !isRedirected(pathname)) {
-    fail(`${file}: internal link does not resolve — "${raw}"`);
+  const target = servedFile(url.pathname);
+  if (target === null) {
+    if (findMatchingRule(root, url.pathname) === undefined) {
+      failLink(file, raw, 'internal link does not resolve');
+    }
+  } else if (url.hash !== '' && extname(target) === '.html') {
+    if (!hasAnchor(target, decodeURIComponent(url.hash.slice(1)))) {
+      failLink(file, raw, `anchor does not exist on ${target}`);
+    }
   }
 }
 for (const file of htmlFiles) {
   for (const match of read(file).matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)) {
     checkReference(file, match[1]);
+  }
+}
+for (const exception of DEAD_LINKS) {
+  if (!usedDeadLinks.has(exception)) {
+    fail(`check-site: DEAD_LINKS lists "${exception[1]}", but there is no such dead link`);
+  }
+}
+
+for (const { source, target } of loadRedirectRules(root)) {
+  if (target.startsWith('/') && servedFile(target) === null) {
+    fail(`_redirects: target of ${source} does not resolve — "${target}"`);
   }
 }
 
@@ -193,71 +291,115 @@ for (const file of htmlFiles) {
 }
 
 // --- 6. sitemap consistency --------------------------------------------------
-const sitemap = read('sitemap.xml');
-const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
-for (const loc of sitemapPaths) {
-  let url;
-  try {
-    url = new URL(loc);
-  } catch {
-    fail(`sitemap.xml: unparsable <loc> "${loc}"`);
-    continue;
-  }
-  if (url.origin !== ORIGIN) {
-    fail(`sitemap.xml: <loc> "${loc}" is not on the site origin ${ORIGIN}`);
-    continue;
-  }
-  if (!resolvesToFile(url.pathname)) {
-    fail(`sitemap.xml: <loc> "${loc}" does not resolve to a file`);
-  }
+// The alternates of a generated page as sorted "hreflang href" lines. Every page of
+// a group is held against the same list, so a complete list is also reciprocal.
+function expectedAlternates({ name }) {
+  return [...LANGS.map((lang) => [lang, lang]), ['x-default', DEFAULT_LANG]]
+    .map(([hreflang, lang]) => `${hreflang} ${ORIGIN}${urlPath(name, lang)}`)
+    .sort();
 }
-const sitemapPathnames = new Set(
-  sitemapPaths.map((loc) => {
-    try {
-      return new URL(loc).pathname;
-    } catch {
-      return loc;
-    }
-  }),
-);
-for (const page of publicPages) {
-  const expected = page === 'index.html' ? '/' : `/${page}`;
-  if (!sitemapPathnames.has(expected)) {
-    fail(`sitemap.xml: public page "${page}" (${expected}) is not listed`);
+function readAlternates(markup, tag) {
+  return [...markup.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'g'))]
+    .map(([element]) => ({
+      hreflang: element.match(/\bhreflang="([^"]*)"/),
+      href: element.match(/\bhref="([^"]*)"/),
+    }))
+    .filter(({ hreflang }) => hreflang !== null)
+    .map(({ hreflang, href }) => `${hreflang[1]} ${href === null ? '(no href)' : href[1]}`)
+    .sort();
+}
+function checkAlternates(label, actual, expected) {
+  for (const line of expected) {
+    if (!actual.includes(line)) fail(`${label}: missing alternate "${line}"`);
   }
+  actual.forEach((line, index) => {
+    if (!expected.includes(line)) fail(`${label}: wrong alternate "${line}"`);
+    else if (actual.indexOf(line) !== index) fail(`${label}: alternate "${line}" listed twice`);
+  });
 }
 
-// --- 7. per-page canonical / og:url / lang ----------------------------------
-function checkAbsoluteSameOrigin(file, label, value) {
-  let url;
-  try {
-    url = new URL(value);
-  } catch {
-    fail(`${file}: ${label} "${value}" is not an absolute URL`);
-    return;
+const sitemapEntries = [...read('sitemap.xml').matchAll(/<url>([\s\S]*?)<\/url>/g)].map(
+  ([, entry]) => {
+    const loc = entry.match(/<loc>([^<]+)<\/loc>/);
+    return { loc: loc === null ? '(no <loc>)' : loc[1].trim(), entry };
+  },
+);
+const pageByUrl = new Map(publicPages.map((page) => [ORIGIN + pagePath(page), page]));
+const listed = new Set();
+for (const { loc, entry } of sitemapEntries) {
+  if (listed.has(loc)) fail(`sitemap.xml: "${loc}" is listed twice`);
+  listed.add(loc);
+  const page = pageByUrl.get(loc);
+  if (page === undefined) {
+    if (!SITEMAP_TEXT_FILES.some((path) => ORIGIN + path === loc)) {
+      fail(`sitemap.xml: <loc> "${loc}" is not the URL of a public page`);
+    }
+  } else if (generatedPages.has(page)) {
+    checkAlternates(
+      `sitemap.xml: ${loc}`,
+      readAlternates(entry, 'xhtml:link'),
+      expectedAlternates(generatedPages.get(page)),
+    );
+  } else {
+    // An older page exists once; its languages differ in ?lang= only.
+    for (const alternate of readAlternates(entry, 'xhtml:link')) {
+      const [hreflang, href] = alternate.split(' ');
+      if (href !== loc && href !== `${loc}?lang=${hreflang}`) {
+        fail(`sitemap.xml: ${loc}: wrong alternate "${alternate}"`);
+      }
+    }
   }
-  if (url.protocol !== 'https:') fail(`${file}: ${label} "${value}" is not https`);
-  if (url.origin !== ORIGIN) fail(`${file}: ${label} "${value}" is not on ${ORIGIN}`);
 }
+for (const url of [...pageByUrl.keys(), ...SITEMAP_TEXT_FILES.map((path) => ORIGIN + path)]) {
+  if (!listed.has(url)) fail(`sitemap.xml: "${url}" is not listed`);
+}
+for (const path of SITEMAP_TEXT_FILES) {
+  if (servedFile(path) === null) fail(`sitemap.xml: "${path}" does not resolve to a file`);
+}
+
+// --- 7. per-page canonical / og:url / lang / alternates / images -------------
 for (const page of publicPages) {
   const html = read(page);
+  const generated = generatedPages.get(page);
 
   const langMatch = html.match(/<html\b[^>]*\blang=["']([^"']+)["']/i);
   if (!langMatch) {
     fail(`${page}: <html> has no lang attribute`);
   } else if (!LANGS.includes(langMatch[1])) {
     fail(`${page}: <html lang="${langMatch[1]}"> is not one of ${LANGS.join(', ')}`);
+  } else if (generated && langMatch[1] !== generated.lang) {
+    fail(`${page}: <html lang="${langMatch[1]}"> does not fit the path`);
   }
 
-  const canonical = extractCanonical(html);
-  if (!canonical) {
-    fail(`${page}: missing <link rel="canonical">`);
-  } else {
-    checkAbsoluteSameOrigin(page, 'canonical', canonical);
+  const url = ORIGIN + pagePath(page);
+  for (const [label, value] of [
+    ['canonical', extractCanonical(html)],
+    ['og:url', extractOgUrl(html)],
+  ]) {
+    if (value === null) fail(`${page}: no ${label}`);
+    else if (value !== url) fail(`${page}: ${label} is "${value}" instead of "${url}"`);
   }
 
-  const ogUrl = extractOgUrl(html);
-  if (ogUrl) checkAbsoluteSameOrigin(page, 'og:url', ogUrl);
+  if (generated) {
+    checkAlternates(page, readAlternates(html, 'link'), expectedAlternates(generated));
+    for (const [image] of html.matchAll(/<img\b[^>]*>/gi)) {
+      if (!/\ssrc="\/(?!\/)/.test(image)) fail(`${page}: image not stored in images/ — ${image}`);
+    }
+  }
+}
+
+// --- 7b. nothing names the retired docs site any more ------------------------
+const usedAllowances = new Set();
+for (const file of listFiles('')) {
+  if (!readFileSync(join(root, file)).includes(RETIRED_HOST)) continue;
+  const allowance = RETIRED_HOST_ALLOWED.find(([pattern]) => pattern.test(file));
+  if (allowance === undefined) fail(`${file}: names the retired ${RETIRED_HOST}`);
+  else usedAllowances.add(allowance);
+}
+for (const allowance of RETIRED_HOST_ALLOWED) {
+  if (!usedAllowances.has(allowance)) {
+    fail(`check-site: RETIRED_HOST_ALLOWED lists ${allowance[0]}, but no such file names it`);
+  }
 }
 
 // --- 8. unused i18n keys (warning only) -------------------------------------
@@ -312,7 +454,7 @@ if (errors.length > 0) {
 }
 console.log(
   `check-site: OK — ${htmlFiles.length} HTML files, ${LANGS.length} languages, ` +
-    `${usedKeys.size} i18n keys in use, ${sitemapPaths.length} sitemap entries` +
+    `${usedKeys.size} i18n keys in use, ${sitemapEntries.length} sitemap entries` +
     (warnings.length ? `, ${warnings.length} warning(s)` : '') +
     '.',
 );

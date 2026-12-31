@@ -41,8 +41,9 @@ and the generated HTML is committed because the site is deployed without a build
 3. Commit the Markdown **and** the generated HTML.
 
 Also run it after changing a `nav.*` or `footer.*` text in `i18n/` or the page
-template `scripts/templates/content-page.html`. `npm run check:content` fails when
-a page and its source drift apart.
+template `scripts/templates/content-page.html`. `npm run check:content` — part of
+`npm run check:site` and with it of CI — fails when a page and its source drift
+apart.
 
 - Page list, URLs and Markdown features: `scripts/lib/content.mjs`. Notes are
   written as `::: warning Title` … `:::` (also `tip`, `danger`). Styles:
@@ -75,23 +76,39 @@ a page and its source drift apart.
 Every pull request must pass the gates below; CI runs them as **required status
 checks**, so a PR that breaks any one of them cannot be merged.
 
-| Gate              | Command                 | What it enforces                                                                                                                                      |
-| ----------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Formatting        | `npm run format:check`  | Prettier formatting of the maintained code (the Webflow export and vendored assets are ignored)                                                       |
-| HTML validity     | `npm run validate:html` | Valid markup on every page                                                                                                                            |
-| Generated pages   | `npm run check:content` | `legal/` and `help/` match their sources in `content/`, none missing or left over, and every anchor of docs.dfx.swiss still exists                    |
-| Site completeness | `npm run check:site`    | i18n key parity across de/en/fr/it, every `data-i18n` key translated, valid JSON/JSON-LD, internal links, sitemap, per-page `lang`/canonical/`og:url` |
-| Unit coverage     | `npm run test:coverage` | 100% line/branch/function/statement coverage of the extracted browser logic (`js/lib/**`)                                                             |
-| Visual regression | `npm run e2e:docker`    | Every view in the visual matrix (page × viewport × language × interactive state) matches its committed baseline, then `check:visual`                  |
+| Gate              | Command                 | What it enforces                                                                                                                     |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Formatting        | `npm run format:check`  | Prettier formatting of the maintained code (the Webflow export and vendored assets are ignored)                                      |
+| HTML validity     | `npm run validate:html` | Valid markup on every page                                                                                                           |
+| Generated pages   | `npm run check:content` | `legal/` and `help/` match their sources in `content/`, none missing or left over, and every anchor of docs.dfx.swiss still exists   |
+| Site completeness | `npm run check:site`    | `check:content`, then on root pages, `legal/` and `help/` what is listed [below](#what-checksite-enforces)                           |
+| Unit coverage     | `npm run test:coverage` | 100% line/branch/function/statement coverage of the extracted browser logic (`js/lib/**`)                                            |
+| Visual regression | `npm run e2e:docker`    | Every view in the visual matrix (page × viewport × language × interactive state) matches its committed baseline, then `check:visual` |
 
 `npm run check` runs the first five locally in one go. The visual gate runs in a
 pinned container (see below).
 
+### What `check:site` enforces
+
+- i18n key parity across de/en/fr/it, every `data-i18n` key translated, valid
+  JSON and JSON-LD.
+- Every internal link leads to a file or a redirect, resolved like Cloudflare Pages
+  (`/legal/de/tnc`, `/help/de/`), and its `#anchor` exists on the target page. Links
+  that were already dead in the source text are listed with their reason in
+  `DEAD_LINKS` (`scripts/check-site.mjs`).
+- `sitemap.xml` lists exactly the public pages and the AI text files; the entries of
+  generated pages carry all language alternates.
+- Each public page has a valid `lang` and names its own URL as canonical and
+  `og:url`. On a generated page, `lang` and the hreflang alternates fit its path and
+  no image comes from another host.
+- No file names docs.dfx.swiss, apart from `RETIRED_HOST_ALLOWED` in the script.
+
+An exception that is no longer needed fails the check too: remove it.
+
 ### CI
 
 - **Quality** (`.github/workflows/quality.yml`) — formatting, HTML validity, site
-  completeness and unit coverage. `check:content` is not part of the workflow yet;
-  run it locally with `npm run check`.
+  completeness (with the generated pages) and unit coverage.
 - **Screenshots** (`.github/workflows/visual.yml`) — the visual gate, in the
   pinned Playwright container.
 
@@ -135,7 +152,11 @@ across **three viewports** — `desktop-chromium`, `tablet-chromium` (834px, whi
 exercises the `@media (max-width: 1024px)` layer and the burger nav) and
 `mobile-safari` — plus one extra **language** render per page (rotating en/fr/it,
 to catch localized layout/overflow) and three interactive **states** (open FAQ
-accordion, open burger nav, AI popup). Each view has a unique `slug` used for both
+accordion, open burger nav, AI popup). The generated pages share one template, so
+the matrix shows each of the eight once and each kind of page (index, FAQ, guide,
+legal text) in two languages (`CONTENT_VIEWS`); the smoke spec loads all 32 URLs.
+After changing a text in `content/`, regenerate the baselines of the views that show
+it. Each view has a unique `slug` used for both
 the baseline filename and the test title. `check:visual` enforces that every
 view × applicable viewport has exactly one committed baseline and nothing is
 orphaned, and that the report ran them all (project-skipped views — e.g. the
