@@ -16,10 +16,19 @@
     });
   }
 
+  // The browser can refuse storage (blocked or full); the page works without it.
+  function storeLang(value) {
+    try {
+      localStorage.setItem('dfx-lang', value);
+    } catch (error) {
+      console.warn('i18n: failed to store the language "' + value + '".', error);
+    }
+  }
+
   var lang = getLang();
   var langToStore = window.DfxI18nCore.langToStore(pathLang, lang);
   if (langToStore !== null) {
-    try { localStorage.setItem('dfx-lang', langToStore); } catch(e) {}
+    storeLang(langToStore);
   }
   document.documentElement.lang = lang;
 
@@ -161,7 +170,7 @@
     // path decides the language there. Only the click makes it the stored choice.
     document.querySelectorAll('a[data-lang-link]').forEach(function(link) {
       link.addEventListener('click', function() {
-        try { localStorage.setItem('dfx-lang', this.getAttribute('data-lang-link')); } catch(e) {}
+        storeLang(this.getAttribute('data-lang-link'));
       });
     });
 

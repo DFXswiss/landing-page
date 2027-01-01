@@ -276,4 +276,4 @@ Génère pour cela ton IBAN personnel. Tous les futurs virements et ordres perma
 Les virements vers Maerki Baumann ne seront plus possibles à l'avenir. Connecte-toi à ton compte DFX et génère ton IBAN personnel. Tous les virements doivent désormais être effectués sur ce compte. Les dépôts vers Maerki Baumann ne peuvent pas être traités et seront automatiquement retournés sur ton compte bancaire.
 
 ### Y a-t-il des frais pour l'IBAN personnel ?
-La génération de ton IBAN personnel est gratuite.<br>Un forfait de 1 € / 1 CHF s'applique par transaction (en plus des frais standard habituels).<br>Les détails se trouvent dans notre [grille tarifaire](/legal/de/tnc#gebuhren).
+La génération de ton IBAN personnel est gratuite.<br>Un forfait de 1 € / 1 CHF s'applique par transaction (en plus des frais standard habituels).<br>Les détails se trouvent dans notre [grille tarifaire](/legal/fr/tnc#frais).

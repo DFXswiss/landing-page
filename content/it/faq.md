@@ -276,4 +276,4 @@ Genera per questo il tuo IBAN personale. Tutti i futuri trasferimenti e ordini p
 I trasferimenti a Maerki Baumann non saranno più possibili in futuro. Accedi al tuo account DFX e genera il tuo IBAN personale. Tutti i trasferimenti devono ora essere effettuati su questo conto. I depositi verso Maerki Baumann non possono essere elaborati e verranno automaticamente restituiti sul tuo conto bancario.
 
 ### Ci sono costi per l'IBAN personale?
-La generazione del tuo IBAN personale è gratuita.<br>Si applica una tariffa forfettaria di 1 € / 1 CHF per transazione (oltre alle consuete commissioni standard).<br>I dettagli si trovano nel nostro [tariffario](/legal/de/tnc#gebuhren).
+La generazione del tuo IBAN personale è gratuita.<br>Si applica una tariffa forfettaria di 1 € / 1 CHF per transazione (oltre alle consuete commissioni standard).<br>I dettagli si trovano nel nostro [tariffario](/legal/it/tnc#commissioni).
