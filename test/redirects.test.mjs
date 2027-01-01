@@ -51,8 +51,8 @@ describe('_redirects: legal and help pages', () => {
     ['/terms-and-conditions', '/legal/en/tnc'],
     ['/privacy-policy', '/legal/en/privacy'],
     ['/imprint', '/legal/en/imprint'],
-    ['/faq', '/help/en/faq'],
-    ['/faq.html', '/help/en/faq'],
+    ['/faq', '/help/de/faq'],
+    ['/faq.html', '/help/de/faq'],
   ])('redirects %s to %s with status 301', (source, target) => {
     const rule = findMatchingRule(root, source);
     expect(rule.target).toBe(target);

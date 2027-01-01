@@ -78,11 +78,19 @@
     return pathLang === null ? lang : null;
   }
 
+  // Whether the page has to stay hidden until its translation is applied. A page
+  // with a path language (see langFromPath) is served in that language already;
+  // every other page is served in `authoredLang`.
+  function needsHiding(pathLang, lang, authoredLang) {
+    return pathLang === null && lang !== authoredLang;
+  }
+
   global.DfxI18nCore = {
     resolveLang: resolveLang,
     rewriteAppLink: rewriteAppLink,
     rewriteContentLink: rewriteContentLink,
     langFromPath: langFromPath,
     langToStore: langToStore,
+    needsHiding: needsHiding,
   };
 })(window);

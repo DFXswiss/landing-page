@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 // helpers on window.DfxI18nCore without any side effects.
 import '../js/lib/i18n-core.js';
 
-const { resolveLang, rewriteAppLink, rewriteContentLink, langFromPath, langToStore } =
+const { resolveLang, rewriteAppLink, rewriteContentLink, langFromPath, langToStore, needsHiding } =
   window.DfxI18nCore;
 
 const SUPPORTED = ['de', 'en', 'fr', 'it'];
@@ -81,6 +81,7 @@ describe('rewriteAppLink', () => {
 
 describe('rewriteContentLink', () => {
   test.each([
+    ['/legal/de/tnc', '/legal/fr/tnc'],
     ['/legal/en/tnc', '/legal/fr/tnc'],
     ['/legal/en/tnc#fees', '/legal/fr/tnc#fees'],
     ['/help/en/faq?ref=1', '/help/fr/faq?ref=1'],
@@ -132,5 +133,19 @@ describe('langToStore', () => {
 
   test('stores nothing when the path decides the language', () => {
     expect(langToStore('en', 'en')).toBeNull();
+  });
+});
+
+describe('needsHiding', () => {
+  test('hides a page that still has to be translated', () => {
+    expect(needsHiding(null, 'en', 'de')).toBe(true);
+  });
+
+  test('shows a page at once in the language it is authored in', () => {
+    expect(needsHiding(null, 'de', 'de')).toBe(false);
+  });
+
+  test.each(['de', 'en'])('shows a page with the path language %s at once', (lang) => {
+    expect(needsHiding(lang, lang, 'de')).toBe(false);
   });
 });

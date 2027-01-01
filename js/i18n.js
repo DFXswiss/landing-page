@@ -24,7 +24,7 @@
   document.documentElement.lang = lang;
 
   // Hide content until translations are applied (prevents FOUC for non-German users)
-  if (lang !== 'de') {
+  if (window.DfxI18nCore.needsHiding(pathLang, lang, 'de')) {
     document.documentElement.style.visibility = 'hidden';
   }
 

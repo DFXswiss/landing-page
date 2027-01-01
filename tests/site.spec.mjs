@@ -35,8 +35,8 @@ test.describe('static site smoke checks', () => {
 
 test.describe('redirects of the former legal and FAQ addresses', () => {
   for (const [from, to] of [
-    ['/faq', '/help/en/faq'],
-    ['/faq.html', '/help/en/faq'],
+    ['/faq', '/help/de/faq'],
+    ['/faq.html', '/help/de/faq'],
     ['/imprint', '/legal/en/imprint'],
     ['/privacy-policy', '/legal/en/privacy'],
     ['/terms-and-conditions', '/legal/en/tnc'],
