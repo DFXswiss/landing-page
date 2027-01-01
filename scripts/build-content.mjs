@@ -26,8 +26,10 @@ const listFiles = (dir) =>
 const check = process.argv.includes('--check');
 const template = read('scripts/templates/content-page.html');
 const meta = JSON.parse(read('content/meta.json'));
+// Ids of the former faq.html, which redirects to the FAQ page.
+const faqLegacyAnchors = JSON.parse(read('content/faq-legacy-anchors.json'));
 const errors = [];
-const sources = new Set(['content/meta.json']);
+const sources = new Set(['content/meta.json', 'content/faq-legacy-anchors.json']);
 const outputs = new Set();
 let written = 0;
 
@@ -42,7 +44,15 @@ for (const lang of LANGS) {
       errors.push(`${source}: missing`);
       continue;
     }
-    const html = renderPage({ name, lang, markdown: read(source), meta, dictionary, template });
+    const html = renderPage({
+      name,
+      lang,
+      markdown: read(source),
+      legacyAnchors: name === 'faq' ? faqLegacyAnchors : [],
+      meta,
+      dictionary,
+      template,
+    });
     if (!check) {
       mkdirSync(join(root, dirname(output)), { recursive: true });
       writeFileSync(join(root, output), html);

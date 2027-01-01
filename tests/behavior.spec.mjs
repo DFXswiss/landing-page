@@ -722,6 +722,29 @@ test.describe('generated legal and help pages', () => {
     });
   }
 
+  test('an anchor of the former faq.html opens its question below the navigation bar', async ({
+    page,
+  }) => {
+    await page.goto('/faq.html#iban-kosten');
+    await expect(page).toHaveURL('/help/de/faq#iban-kosten');
+    await page.waitForFunction(visibilityRestored);
+    const position = () =>
+      page.evaluate(() => {
+        const heading = document
+          .getElementById('entstehen-kosten-durch-die-personliche-iban')
+          .getBoundingClientRect();
+        // The bar slides out on scrolling down and back in on scrolling up, so
+        // its height counts, not where it is at the moment.
+        const navbar = document.querySelector('.navbar');
+        return {
+          scrolled: window.scrollY > 0,
+          belowNavbar: heading.top >= navbar.offsetHeight,
+          inViewport: heading.bottom <= window.innerHeight,
+        };
+      });
+    await expect.poll(position).toEqual({ scrolled: true, belowNavbar: true, inViewport: true });
+  });
+
   for (const [from, to] of [
     ['/legal/de/tnc', '/legal/en/tnc'],
     ['/help/de/', '/help/en/'],

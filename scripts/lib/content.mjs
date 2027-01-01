@@ -102,9 +102,33 @@ export function uniqueSlug(slug, used) {
   return candidate;
 }
 
+/**
+ * Groups the legacy ids of a page by the heading that carries them in one
+ * language: Map of heading id -> legacy ids. `legacyAnchors` is a list, not an
+ * object, because JSON.parse drops a repeated key without a word.
+ */
+export function aliasesByHeading(legacyAnchors, lang, headingIds) {
+  const aliases = new Map();
+  const seen = new Set();
+  for (const { id, [lang]: target } of legacyAnchors) {
+    if (seen.has(id)) throw new Error(`legacy anchor "${id}" is listed twice`);
+    seen.add(id);
+    if (headingIds.has(id)) {
+      throw new Error(`legacy anchor "${id}" is already the id of a heading (${lang})`);
+    }
+    if (!headingIds.has(target)) {
+      throw new Error(`legacy anchor "${id}": no heading "${target}" (${lang})`);
+    }
+    if (!aliases.has(target)) aliases.set(target, []);
+    aliases.get(target).push(id);
+  }
+  return aliases;
+}
+
 // --- Markdown ---------------------------------------------------------------
 
-function headingPlugin(md) {
+function headingPlugin(md, { lang, legacyAnchors }) {
+  let aliases;
   md.core.ruler.push('dfx_heading_ids', (state) => {
     const used = new Set();
     let hasPageHeading = false;
@@ -122,12 +146,20 @@ function headingPlugin(md) {
       }
       if (token.tag === 'h1') hasPageHeading = true;
     });
+    aliases = aliasesByHeading(legacyAnchors, lang, used);
   });
   // The permalink carries no text of its own: its "#" comes from the stylesheet.
   md.renderer.rules.heading_open = (tokens, index, options, env, self) => {
-    const id = md.utils.escapeHtml(tokens[index].attrGet('id'));
+    const headingId = tokens[index].attrGet('id');
+    const id = md.utils.escapeHtml(headingId);
+    const legacyIds = aliases.has(headingId) ? aliases.get(headingId) : [];
     return (
       self.renderToken(tokens, index, options) +
+      legacyIds
+        .map(
+          (alias) => `<span class="dfx-content__alias" id="${md.utils.escapeHtml(alias)}"></span>`,
+        )
+        .join('') +
       `<a class="dfx-content__permalink" href="#${id}" aria-hidden="true" tabindex="-1"></a>`
     );
   };
@@ -174,9 +206,9 @@ function containerPlugin(md) {
   }
 }
 
-export function createRenderer() {
+export function createRenderer({ lang, legacyAnchors }) {
   return new MarkdownIt({ html: true })
-    .use(headingPlugin)
+    .use(headingPlugin, { lang, legacyAnchors })
     .use(linkPlugin)
     .use(tablePlugin)
     .use(containerPlugin);
@@ -204,9 +236,9 @@ export function fillTemplate(template, values, dictionary) {
   });
 }
 
-export function renderPage({ name, lang, markdown, meta, dictionary, template }) {
+export function renderPage({ name, lang, markdown, legacyAnchors, meta, dictionary, template }) {
   const path = urlPath(name, lang);
-  const body = createRenderer().render(markdown);
+  const body = createRenderer({ lang, legacyAnchors }).render(markdown);
   const url = ORIGIN + path;
   const alternates = [
     ...LANGS.map((code) => [code, urlPath(name, code)]),

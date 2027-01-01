@@ -4,8 +4,9 @@
  * reference in scripts/fixtures/ comes from DFXswiss/docs at a pinned commit
  * (see scripts/update-docs-fixtures.mjs), never from this repository.
  *
- *   --anchors   Every heading id of docs.dfx.swiss exists on the new page. Part
- *               of "npm run check:content": old deep links must keep working.
+ *   --anchors   Every heading id of docs.dfx.swiss exists on the new page, and
+ *               every id of the former faq.html on each FAQ page. Part of
+ *               "npm run check:content": old deep links must keep working.
  *   (default)   The anchors and the proof of the move: each Markdown source
  *               equals the one of DFXswiss/docs byte for byte once the replaced
  *               links are restored, and each page shows the text docs.dfx.swiss
@@ -35,6 +36,7 @@ const read = (file) => readFileSync(join(root, file), 'utf8');
 const anchorsOnly = process.argv.includes('--anchors');
 
 const anchors = JSON.parse(read('scripts/fixtures/docs-anchors.json'));
+const legacyFaq = JSON.parse(read('scripts/fixtures/faq-legacy-ids.json'));
 const sources = JSON.parse(read('scripts/fixtures/docs-sources.json'));
 const errors = [];
 
@@ -55,6 +57,15 @@ for (const lang of LANGS) {
     const result = [
       `${anchors.pages[key].length - missing.length}/${anchors.pages[key].length} anchors`,
     ];
+    if (name === 'faq') {
+      const lost = legacyFaq.ids.filter((id) => document.getElementById(id) === null);
+      for (const id of lost) {
+        errors.push(`${file}: anchor #${id} of the former ${legacyFaq.file} is missing`);
+      }
+      result.push(
+        `${legacyFaq.ids.length - lost.length}/${legacyFaq.ids.length} ${legacyFaq.file} anchors`,
+      );
+    }
 
     if (!anchorsOnly) {
       const expected = read(`scripts/fixtures/docs-text/${key}.txt`).trimEnd().split('\n');

@@ -93,6 +93,14 @@
   font-size: 1rem !important;
 }
 
+/* Empty anchor for an old id: at the top edge of its heading, so that it scrolls
+   to the same place as the heading's own id. */
+.dfx-content__alias {
+  position: absolute;
+  top: 0;
+  scroll-margin-top: 7rem;
+}
+
 .dfx-content__permalink::before {
   content: '#';
 }

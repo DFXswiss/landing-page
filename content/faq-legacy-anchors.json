@@ -1,0 +1,191 @@
+[
+  {
+    "id": "allgemeine-fragen",
+    "de": "faq",
+    "en": "faq",
+    "fr": "faq",
+    "it": "faq"
+  },
+  {
+    "id": "dfx-service",
+    "de": "was-genau-beinhaltet-der-service-von-dfx",
+    "en": "what-exactly-does-the-dfx-service-include",
+    "fr": "qu-est-ce-que-le-service-dfx-inclut-exactement",
+    "it": "cosa-include-esattamente-il-servizio-dfx"
+  },
+  {
+    "id": "kaufprozess",
+    "de": "kaufprozess-fiat-krypto",
+    "en": "purchase-process-fiat-crypto",
+    "fr": "processus-d-achat-fiat-crypto",
+    "it": "processo-di-acquisto-fiat-crypto"
+  },
+  {
+    "id": "transaktionszeit",
+    "de": "wie-schnell-wird-meine-transaktion-abgearbeitet",
+    "en": "how-quickly-will-my-transaction-be-processed",
+    "fr": "a-quelle-vitesse-ma-transaction-sera-t-elle-traitee",
+    "it": "quanto-velocemente-verra-elaborata-la-mia-transazione"
+  },
+  {
+    "id": "laender",
+    "de": "welche-zahlungswege-akzeptiert-dfx",
+    "en": "which-payment-methods-does-dfx-accept",
+    "fr": "quels-modes-de-paiement-dfx-accepte-t-il",
+    "it": "quali-metodi-di-pagamento-accetta-dfx"
+  },
+  {
+    "id": "waehrungen",
+    "de": "welche-wahrungen-werden-von-unserem-service-unterstutzt",
+    "en": "which-currencies-are-supported-by-our-service",
+    "fr": "quelles-devises-sont-prises-en-charge-par-notre-service",
+    "it": "quali-valute-sono-supportate-dal-nostro-servizio"
+  },
+  {
+    "id": "kyc-aml",
+    "de": "welche-kyc-sof-und-aml-nachweise-werden-benotigt-und-wann",
+    "en": "what-kyc-sof-and-aml-documentation-is-required-and-when",
+    "fr": "quels-justificatifs-kyc-sof-et-aml-sont-necessaires-et-quand",
+    "it": "quali-documenti-kyc-sof-e-aml-sono-necessari-e-quando"
+  },
+  {
+    "id": "empfehlungsprogramm",
+    "de": "referral-programm",
+    "en": "referral-program",
+    "fr": "programme-de-parrainage",
+    "it": "programma-di-referral"
+  },
+  {
+    "id": "kunde-werden",
+    "de": "wie-kann-ich-kunde-bei-dfx-werden",
+    "en": "how-can-i-become-a-dfx-customer",
+    "fr": "comment-puis-je-devenir-client-chez-dfx",
+    "it": "come-posso-diventare-cliente-di-dfx"
+  },
+  {
+    "id": "referralcode",
+    "de": "was-ist-ein-empfehlungs-oder-referralcode",
+    "en": "what-is-a-referral-code",
+    "fr": "qu-est-ce-qu-un-code-de-parrainage",
+    "it": "cos-e-un-codice-referral"
+  },
+  {
+    "id": "empfehlung-aussprechen",
+    "de": "wer-kann-eine-empfehlung-aussprechen",
+    "en": "who-can-make-a-referral",
+    "fr": "qui-peut-parrainer",
+    "it": "chi-puo-fare-un-referral"
+  },
+  {
+    "id": "warum-empfehlung",
+    "de": "warum-nimmt-dfx-neue-kundinnen-und-kunden-nur-noch-auf-empfehlung-auf",
+    "en": "why-does-dfx-only-accept-new-customers-by-referral",
+    "fr": "pourquoi-dfx-n-accepte-t-il-les-nouveaux-clients-que-par-parrainage",
+    "it": "perche-dfx-accetta-nuovi-clienti-solo-tramite-referral"
+  },
+  {
+    "id": "krypto-risiken",
+    "de": "welche-risiken-im-kryptobereich-sollte-ich-vorher-kennen",
+    "en": "what-risks-in-the-crypto-space-should-i-be-aware-of-beforehand",
+    "fr": "quels-risques-dans-le-domaine-des-cryptos-dois-je-connaitre-au-prealable",
+    "it": "quali-rischi-nel-settore-crypto-dovrei-conoscere-in-anticipo"
+  },
+  {
+    "id": "empfehlung-nicht-bestaetigt",
+    "de": "was-passiert-wenn-die-empfehlung-nicht-bestatigt-wird",
+    "en": "what-happens-if-the-referral-is-not-confirmed",
+    "fr": "que-se-passe-t-il-si-le-parrainage-n-est-pas-confirme",
+    "it": "cosa-succede-se-il-referral-non-viene-confermato"
+  },
+  {
+    "id": "onboarding-ohne-empfehlung",
+    "de": "kann-ich-das-onboarding-ohne-empfehlung-abschliessen",
+    "en": "can-i-complete-onboarding-without-a-referral",
+    "fr": "puis-je-terminer-l-onboarding-sans-parrainage",
+    "it": "posso-completare-l-onboarding-senza-referral"
+  },
+  {
+    "id": "mehrere-empfehlen",
+    "de": "gibt-es-ein-limit-fur-die-anzahl-der-empfehlungen-fur-die-ich-einen-bonus-erhalten-kann",
+    "en": "is-there-a-limit-to-the-number-of-referrals-for-which-i-can-receive-a-bonus",
+    "fr": "y-a-t-il-une-limite-au-nombre-de-parrainages-pour-lesquels-je-peux-recevoir-un-bonus",
+    "it": "c-e-un-limite-al-numero-di-referral-per-cui-posso-ricevere-un-bonus"
+  },
+  {
+    "id": "referralcode-abrufen",
+    "de": "wie-kann-ich-meinen-referral-code-als-bestehender-kunde-abrufen",
+    "en": "how-can-i-retrieve-my-referral-code-as-an-existing-customer",
+    "fr": "comment-recuperer-mon-code-de-parrainage-en-tant-que-client-existant",
+    "it": "come-posso-recuperare-il-mio-codice-referral-come-cliente-esistente"
+  },
+  {
+    "id": "persoenliche-iban",
+    "de": "personliche-iban",
+    "en": "personal-iban",
+    "fr": "iban-personnel",
+    "it": "iban-personale"
+  },
+  {
+    "id": "iban-generieren",
+    "de": "wie-generiere-ich-meine-personliche-iban",
+    "en": "how-do-i-generate-my-personal-iban",
+    "fr": "comment-generer-mon-iban-personnel",
+    "it": "come-genero-il-mio-iban-personale"
+  },
+  {
+    "id": "mehrere-ibans",
+    "de": "kann-ich-mehrere-ibans-generieren",
+    "en": "can-i-generate-multiple-ibans",
+    "fr": "puis-je-generer-plusieurs-iban",
+    "it": "posso-generare-piu-iban"
+  },
+  {
+    "id": "neue-bank",
+    "de": "wer-ist-die-neue-bank",
+    "en": "who-is-the-new-bank",
+    "fr": "quelle-est-la-nouvelle-banque",
+    "it": "qual-e-la-nuova-banca"
+  },
+  {
+    "id": "umstellung-moeglich",
+    "de": "was-ist-ab-der-umstellung-auf-die-neue-bank-moglich",
+    "en": "what-is-possible-after-the-switch-to-the-new-bank",
+    "fr": "que-permet-le-passage-a-la-nouvelle-banque",
+    "it": "cosa-e-possibile-dopo-il-passaggio-alla-nuova-banca"
+  },
+  {
+    "id": "iban-nutzung",
+    "de": "wofur-kann-ich-meine-neue-personliche-iban-nutzen",
+    "en": "what-can-i-use-my-new-personal-iban-for",
+    "fr": "a-quoi-puis-je-utiliser-mon-nouvel-iban-personnel",
+    "it": "per-cosa-posso-usare-il-mio-nuovo-iban-personale"
+  },
+  {
+    "id": "einstellungen-aendern",
+    "de": "muss-ich-etwas-an-meinen-bestehenden-einstellungen-andern",
+    "en": "do-i-need-to-change-anything-in-my-existing-settings",
+    "fr": "dois-je-modifier-quelque-chose-dans-mes-parametres-existants",
+    "it": "devo-modificare-qualcosa-nelle-mie-impostazioni-esistenti"
+  },
+  {
+    "id": "dauerauftraege",
+    "de": "wohin-uberweise-ich-meine-dauerauftrage",
+    "en": "where-do-i-transfer-my-standing-orders-to",
+    "fr": "ou-dois-je-transferer-mes-ordres-permanents",
+    "it": "dove-devo-trasferire-i-miei-ordini-permanenti"
+  },
+  {
+    "id": "alte-bankverbindung",
+    "de": "was-passiert-wenn-ich-weiterhin-an-die-alte-bankverbindung-maerki-baumann-uberweise",
+    "en": "what-happens-if-i-continue-to-transfer-to-the-old-bank-details-maerki-baumann",
+    "fr": "que-se-passe-t-il-si-je-continue-a-virer-vers-l-ancienne-connexion-bancaire-maerki-baumann",
+    "it": "cosa-succede-se-continuo-a-trasferire-alle-vecchie-coordinate-bancarie-maerki-baumann"
+  },
+  {
+    "id": "iban-kosten",
+    "de": "entstehen-kosten-durch-die-personliche-iban",
+    "en": "are-there-any-costs-for-the-personal-iban",
+    "fr": "y-a-t-il-des-frais-pour-l-iban-personnel",
+    "it": "ci-sono-costi-per-l-iban-personale"
+  }
+]

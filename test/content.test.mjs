@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  aliasesByHeading,
   createRenderer,
   fillTemplate,
   mapDocsLinks,
@@ -78,8 +79,64 @@ describe('heading ids', () => {
   });
 });
 
+describe('legacy anchors', () => {
+  const headings = new Set(['a', 'b']);
+
+  it('groups the legacy ids by the heading of the language', () => {
+    const anchors = [
+      { id: 'x', de: 'a', en: 'b' },
+      { id: 'y', de: 'a', en: 'a' },
+    ];
+    expect([...aliasesByHeading(anchors, 'de', headings)]).toEqual([['a', ['x', 'y']]]);
+    expect([...aliasesByHeading(anchors, 'en', headings)]).toEqual([
+      ['b', ['x']],
+      ['a', ['y']],
+    ]);
+  });
+
+  it('fails without a target heading in the language', () => {
+    expect(() => aliasesByHeading([{ id: 'x', de: 'c' }], 'de', headings)).toThrow(
+      'legacy anchor "x": no heading "c" (de)',
+    );
+    expect(() => aliasesByHeading([{ id: 'x', de: 'a' }], 'en', headings)).toThrow(
+      'legacy anchor "x": no heading "undefined" (en)',
+    );
+  });
+
+  it('fails when a legacy id is the id of a heading, its own target included', () => {
+    for (const de of ['a', 'b']) {
+      expect(() => aliasesByHeading([{ id: 'b', de }], 'de', headings)).toThrow(
+        'already the id of a heading',
+      );
+    }
+  });
+
+  it('fails when a legacy id is listed twice', () => {
+    const anchors = [
+      { id: 'x', de: 'a' },
+      { id: 'x', de: 'b' },
+    ];
+    expect(() => aliasesByHeading(anchors, 'de', headings)).toThrow('listed twice');
+  });
+
+  it('puts empty elements into the heading and leaves its id and text alone', () => {
+    const legacyAnchors = [
+      { id: 'x', de: 'b' },
+      { id: 'y', de: 'b' },
+    ];
+    const content = element(createRenderer({ lang: 'de', legacyAnchors }).render('# A\n\n## B'));
+    expect(content.querySelectorAll('h1 > span')).toHaveLength(0);
+    const heading = content.querySelector('h2');
+    expect(heading.id).toBe('b');
+    expect([...heading.querySelectorAll('span')].map((alias) => alias.id)).toEqual(['x', 'y']);
+    expect(heading.textContent).toBe('B');
+    expect(visibleText(content)).toBe('A\nB');
+  });
+});
+
 describe('rendering', () => {
-  const render = (markdown) => element(createRenderer().render(markdown));
+  const createPlainRenderer = () => createRenderer({ lang: 'en', legacyAnchors: [] });
+  const render = (markdown) => element(createPlainRenderer().render(markdown));
 
   it('gives every heading an id and a permalink without text', () => {
     const heading = render('## A `b` *c*').querySelector('h2');
@@ -116,7 +173,7 @@ describe('rendering', () => {
       '.dfx-content__note--warning',
     );
     expect(visibleText(note)).toBe('Title\nText');
-    expect(() => createRenderer().render('::: danger\nText\n:::')).toThrow('needs a title');
+    expect(() => createPlainRenderer().render('::: danger\nText\n:::')).toThrow('needs a title');
   });
 
   it('keeps raw HTML and leaves bare URLs unlinked', () => {
@@ -143,7 +200,15 @@ describe('renderPage', () => {
   const texts = { title: 'Title & more', description: 'Description' };
   const meta = { en: { index: texts, privacy: texts } };
   const render = (markdown, template) =>
-    renderPage({ name: 'privacy', lang: 'en', markdown, meta, dictionary: {}, template });
+    renderPage({
+      name: 'privacy',
+      lang: 'en',
+      markdown,
+      legacyAnchors: [],
+      meta,
+      dictionary: {},
+      template,
+    });
 
   it('fills in the language, the URLs and the marked language link', () => {
     const html = render(

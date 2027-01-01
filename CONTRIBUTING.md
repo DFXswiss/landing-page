@@ -53,6 +53,11 @@ apart.
 - A heading's text determines its anchor. These anchors were public on
   docs.dfx.swiss and are linked from elsewhere, so every one of them has to stay.
   When you reword such a heading, put `<a id="old-anchor"></a>` in front of it.
+- The former `faq.html` redirects to `/help/de/faq`, and its anchors
+  (`/faq.html#iban-kosten`) have to stay too, in all four languages.
+  `content/faq-legacy-anchors.json` names for each of them the anchor of its heading
+  per language. When you reword a heading listed there, enter its new anchor; the
+  generator fails while one has no heading.
 - `npm run check:parity` compares the pages with docs.dfx.swiss as it was when its
   content moved here (`scripts/fixtures/`). It proves the move and is no gate: an
   intended change of a text makes it fail.
@@ -76,14 +81,14 @@ apart.
 Every pull request must pass the gates below; CI runs them as **required status
 checks**, so a PR that breaks any one of them cannot be merged.
 
-| Gate              | Command                 | What it enforces                                                                                                                     |
-| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Formatting        | `npm run format:check`  | Prettier formatting of the maintained code (the Webflow export and vendored assets are ignored)                                      |
-| HTML validity     | `npm run validate:html` | Valid markup on every page                                                                                                           |
-| Generated pages   | `npm run check:content` | `legal/` and `help/` match their sources in `content/`, none missing or left over, and every anchor of docs.dfx.swiss still exists   |
-| Site completeness | `npm run check:site`    | `check:content`, then on root pages, `legal/` and `help/` what is listed [below](#what-checksite-enforces)                           |
-| Unit coverage     | `npm run test:coverage` | 100% line/branch/function/statement coverage of the extracted browser logic (`js/lib/**`)                                            |
-| Visual regression | `npm run e2e:docker`    | Every view in the visual matrix (page × viewport × language × interactive state) matches its committed baseline, then `check:visual` |
+| Gate              | Command                 | What it enforces                                                                                                                                                |
+| ----------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formatting        | `npm run format:check`  | Prettier formatting of the maintained code (the Webflow export and vendored assets are ignored)                                                                 |
+| HTML validity     | `npm run validate:html` | Valid markup on every page                                                                                                                                      |
+| Generated pages   | `npm run check:content` | `legal/` and `help/` match their sources in `content/`, none missing or left over, and every anchor of docs.dfx.swiss and of the former `faq.html` still exists |
+| Site completeness | `npm run check:site`    | `check:content`, then on root pages, `legal/` and `help/` what is listed [below](#what-checksite-enforces)                                                      |
+| Unit coverage     | `npm run test:coverage` | 100% line/branch/function/statement coverage of the extracted browser logic (`js/lib/**`)                                                                       |
+| Visual regression | `npm run e2e:docker`    | Every view in the visual matrix (page × viewport × language × interactive state) matches its committed baseline, then `check:visual`                            |
 
 `npm run check` runs the first five locally in one go. The visual gate runs in a
 pinned container (see below).
