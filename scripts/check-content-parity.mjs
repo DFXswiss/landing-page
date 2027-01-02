@@ -14,7 +14,8 @@
  *               is no gate.
  *
  * The FAQ is a merge of two sources: it may hold more than the docs FAQ, so its
- * text is compared line by line for what is missing.
+ * text is compared line by line for what is missing. Where its wording differs on
+ * purpose, INTENDED_FAQ_CHANGES says so.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -39,6 +40,40 @@ const anchors = JSON.parse(read('scripts/fixtures/docs-anchors.json'));
 const legacyFaq = JSON.parse(read('scripts/fixtures/faq-legacy-ids.json'));
 const sources = JSON.parse(read('scripts/fixtures/docs-sources.json'));
 const errors = [];
+
+// [language, text of the docs FAQ, text of the page, reason]. Each entry has to fit
+// exactly one line of the docs FAQ; every other line is compared as it is.
+const FATF_LIST = 'https://www.fatf-gafi.org/en/countries/black-and-grey-lists.html';
+const INTENDED_FAQ_CHANGES = [
+  [
+    'fr',
+    'https://www.fatf-gafi.org/fr/pays/listes-noire-et-grise.html',
+    FATF_LIST,
+    'the address answers 404; the page links the list that exists',
+  ],
+  [
+    'it',
+    'https://www.fatf-gafi.org/it/paesi/liste-nera-e-grigia.html',
+    FATF_LIST,
+    'the address answers 404; the page links the list that exists',
+  ],
+];
+
+function applyIntendedChanges(lines, lang) {
+  const result = [...lines];
+  for (const [language, docsText, pageText] of INTENDED_FAQ_CHANGES) {
+    if (language !== lang) continue;
+    const matches = [...result.keys()].filter((index) => result[index].includes(docsText));
+    if (matches.length !== 1) {
+      errors.push(
+        `INTENDED_FAQ_CHANGES: "${docsText}" is in ${matches.length} lines of the ${lang} docs FAQ`,
+      );
+      continue;
+    }
+    result[matches[0]] = result[matches[0]].replace(docsText, pageText);
+  }
+  return result;
+}
 
 function gitBlobSha(text) {
   const bytes = Buffer.from(text, 'utf8');
@@ -72,7 +107,7 @@ for (const lang of LANGS) {
       const actual = visibleText(content).split('\n');
       if (name === 'faq') {
         const present = new Set(actual);
-        const absent = expected.filter((line) => !present.has(line));
+        const absent = applyIntendedChanges(expected, lang).filter((line) => !present.has(line));
         for (const line of absent)
           errors.push(`${file}: line of the docs FAQ is missing: "${line}"`);
         result.push(`${expected.length - absent.length}/${expected.length} docs lines`);

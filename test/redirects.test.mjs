@@ -1,7 +1,9 @@
-import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { URL as NodeURL, fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
+import { resolvePagesPath } from '../scripts/lib/pages-routing.mjs';
 import {
   findMatchingRule,
   loadRedirectMatchers,
@@ -51,8 +53,6 @@ describe('_redirects: legal and help pages', () => {
     ['/terms-and-conditions', '/legal/en/tnc'],
     ['/privacy-policy', '/legal/en/privacy'],
     ['/imprint', '/legal/en/imprint'],
-    ['/faq', '/help/de/faq'],
-    ['/faq.html', '/help/de/faq'],
   ])('redirects %s to %s with status 301', (source, target) => {
     const rule = findMatchingRule(root, source);
     expect(rule.target).toBe(target);
@@ -66,6 +66,14 @@ describe('_redirects: legal and help pages', () => {
 
   test.each(pages)('no rule catches %s', (pathname) => {
     expect(findMatchingRule(root, pathname)).toBeUndefined();
+  });
+
+  // A rule cannot read ?lang=, so the former FAQ addresses must reach faq.html.
+  test.each(['/faq', '/faq.html'])('no rule catches %s, which serves faq.html', (pathname) => {
+    expect(findMatchingRule(root, pathname)).toBeUndefined();
+    expect(resolvePagesPath(pathname, (file) => existsSync(join(root, file)))).toEqual({
+      file: 'faq.html',
+    });
   });
 
   test('the legacy language prefixes still redirect to the homepage', () => {

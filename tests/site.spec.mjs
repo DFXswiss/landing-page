@@ -33,10 +33,8 @@ test.describe('static site smoke checks', () => {
   }
 });
 
-test.describe('redirects of the former legal and FAQ addresses', () => {
+test.describe('redirects of the former legal addresses', () => {
   for (const [from, to] of [
-    ['/faq', '/help/de/faq'],
-    ['/faq.html', '/help/de/faq'],
     ['/imprint', '/legal/en/imprint'],
     ['/privacy-policy', '/legal/en/privacy'],
     ['/terms-and-conditions', '/legal/en/tnc'],
@@ -50,6 +48,23 @@ test.describe('redirects of the former legal and FAQ addresses', () => {
       expect(page.status()).toBe(200);
       expect(new URL(page.url()).pathname).toBe(to);
       expect(await page.text()).toContain('id="dfx-content"');
+    });
+  }
+});
+
+// Where the page leads to with JavaScript is covered in behavior.spec.mjs.
+test.describe('redirect page of the former FAQ', () => {
+  for (const path of ['/faq', '/faq.html?lang=fr']) {
+    test(`${path} leads to the FAQ without JavaScript and is not indexed`, async ({ request }) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      expect(html).toContain(
+        '<noscript><meta http-equiv="refresh" content="0; url=/help/de/faq"></noscript>',
+      );
+      for (const lang of LANGS) expect(html).toContain(`<a href="/help/${lang}/faq"`);
+      expect(html).toContain('<meta name="robots" content="noindex, follow">');
+      expect(html).toContain('<link href="https://dfx.swiss/help/de/faq" rel="canonical">');
     });
   }
 });

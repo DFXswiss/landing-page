@@ -14,6 +14,8 @@
  *     missing/invalid <html lang>
  *   - a generated page (legal/, help/) whose <html lang> or hreflang alternates do
  *     not fit its path, or that loads an image from another host
+ *   - a FAQ page whose FAQPage structured data does not hold exactly its questions
+ *   - a redirect page (REDIRECT_PAGES) that is indexable or leads elsewhere
  *   - a file that still names the retired docs.dfx.swiss
  *
  * "npm run check:site" runs "npm run check:content" first, so that the committed
@@ -23,7 +25,15 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import { DEFAULT_LANG, LANGS, PAGES, outputPath, urlPath } from './lib/content.mjs';
+import { JSDOM } from 'jsdom';
+import {
+  DEFAULT_LANG,
+  LANGS,
+  PAGES,
+  outputPath,
+  questionHeadings,
+  urlPath,
+} from './lib/content.mjs';
 import { resolvePagesPath } from './lib/pages-routing.mjs';
 import { findMatchingRule, loadRedirectRules } from './lib/redirects.mjs';
 
@@ -83,6 +93,16 @@ const SITEMAP_TEXT_FILES = ['/llms.txt', '/llms-full.txt', '/agents.txt', '/ai-i
 //     homepage is now the "DFX Ramp" landing); kept for history, not indexed.
 const INTERNAL_PAGES = new Set(['analytics.html', 'dfx-services.html']);
 
+// Deployed pages without content of their own, by the path they lead to without
+// JavaScript. They are no public pages: the sitemap must not list them and their
+// canonical is the target. Section 7a checks what holds for them instead.
+//   - faq.html: the former FAQ. Published addresses carry ?lang=, which a rule in
+//     _redirects cannot read, so a script picks the language.
+const REDIRECT_PAGES = new Map([['faq.html', urlPath('faq', 'de')]]);
+
+// The former faq.html described 24 questions in its structured data.
+const MIN_FAQ_QUESTIONS = 24;
+
 function listFiles(dir) {
   const files = [];
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
@@ -101,7 +121,9 @@ const htmlFiles = [
   ...readdirSync(root).filter((file) => extname(file) === '.html'),
   ...['legal', 'help'].flatMap(listFiles).filter((file) => extname(file) === '.html'),
 ].sort();
-const publicPages = htmlFiles.filter((file) => !INTERNAL_PAGES.has(file));
+const publicPages = htmlFiles.filter(
+  (file) => !INTERNAL_PAGES.has(file) && !REDIRECT_PAGES.has(file),
+);
 
 // The public URL path of a page. The older pages are linked and indexed with
 // ".html", the generated ones as Cloudflare Pages serves them.
@@ -167,6 +189,7 @@ try {
 }
 
 // --- 2. JSON-LD validity -----------------------------------------------------
+const structuredData = new Map(htmlFiles.map((file) => [file, []]));
 for (const file of htmlFiles) {
   const html = read(file);
   const blocks = html.matchAll(
@@ -174,10 +197,48 @@ for (const file of htmlFiles) {
   );
   for (const block of blocks) {
     try {
-      JSON.parse(block[1].trim());
+      structuredData.get(file).push(JSON.parse(block[1].trim()));
     } catch (error) {
       fail(`${file}: invalid JSON-LD — ${error.message}`);
     }
+  }
+}
+
+// --- 2b. FAQPage of the generated FAQ pages -----------------------------------
+// The generator reads the questions from the Markdown; here they are counted on the
+// finished page, so neither can lose one unnoticed.
+const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
+for (const lang of LANGS) {
+  const file = outputPath('faq', lang);
+  const faqs = structuredData.get(file).filter((data) => data['@type'] === 'FAQPage');
+  if (faqs.length !== 1) {
+    fail(`${file}: ${faqs.length} FAQPage blocks instead of one`);
+    continue;
+  }
+  const questions = faqs[0].mainEntity;
+  questions.forEach((question, index) => {
+    if (question['@type'] !== 'Question' || !isFilled(question.name)) {
+      fail(`${file}: FAQPage: entry ${index + 1} is not a Question with a name`);
+    }
+    const answer = question.acceptedAnswer;
+    if (answer === undefined || answer['@type'] !== 'Answer' || !isFilled(answer.text)) {
+      fail(`${file}: FAQPage: question ${index + 1} ("${question.name}") has no answer`);
+    }
+  });
+  const content = new JSDOM(read(file)).window.document.querySelector('#dfx-content');
+  const expected = questionHeadings(content);
+  if (questions.length !== expected.length) {
+    fail(`${file}: FAQPage has ${questions.length} questions, the page ${expected.length}`);
+  }
+  expected.forEach((name, index) => {
+    if (questions[index] !== undefined && questions[index].name !== name) {
+      fail(`${file}: FAQPage: question ${index + 1} is not "${name}"`);
+    }
+  });
+  if (questions.length < MIN_FAQ_QUESTIONS) {
+    fail(
+      `${file}: FAQPage has ${questions.length} questions, at least ${MIN_FAQ_QUESTIONS} needed`,
+    );
   }
 }
 
@@ -274,19 +335,21 @@ for (const { source, target } of loadRedirectRules(root)) {
   }
 }
 
-// --- 5b. js/i18n.js depends on js/lib/i18n-core.js loading first -------------
-// i18n.js calls window.DfxI18nCore synchronously; if a page loads i18n.js without
-// the core (or after it), the script throws before it can hide/translate. Guard
-// the coupling so a new page can't ship the bug unnoticed.
+// --- 5b. i18n.js and faq-redirect.js depend on js/lib/i18n-core.js loading first
+// Both call window.DfxI18nCore synchronously; if a page loads one of them without
+// the core (or before it), the script throws before it can hide/translate/redirect.
+// Guard the coupling so a new page can't ship the bug unnoticed.
 for (const file of htmlFiles) {
   const html = read(file);
-  const i18nIndex = html.indexOf('js/i18n.js');
-  if (i18nIndex === -1) continue;
-  const coreIndex = html.indexOf('js/lib/i18n-core.js');
-  if (coreIndex === -1) {
-    fail(`${file}: loads js/i18n.js but never loads its dependency js/lib/i18n-core.js`);
-  } else if (coreIndex > i18nIndex) {
-    fail(`${file}: js/lib/i18n-core.js must be loaded before js/i18n.js`);
+  for (const script of ['js/i18n.js', 'js/faq-redirect.js']) {
+    const scriptIndex = html.indexOf(script);
+    if (scriptIndex === -1) continue;
+    const coreIndex = html.indexOf('js/lib/i18n-core.js');
+    if (coreIndex === -1) {
+      fail(`${file}: loads ${script} but never loads its dependency js/lib/i18n-core.js`);
+    } else if (coreIndex > scriptIndex) {
+      fail(`${file}: js/lib/i18n-core.js must be loaded before ${script}`);
+    }
   }
 }
 
@@ -384,6 +447,35 @@ for (const page of publicPages) {
     checkAlternates(page, readAlternates(html, 'link'), expectedAlternates(generated));
     for (const [image] of html.matchAll(/<img\b[^>]*>/gi)) {
       if (!/\ssrc="\/(?!\/)/.test(image)) fail(`${page}: image not stored in images/ — ${image}`);
+    }
+  }
+}
+
+// --- 7a. redirect pages -------------------------------------------------------
+for (const [page, target] of REDIRECT_PAGES) {
+  if (!htmlFiles.includes(page)) {
+    fail(`check-site: REDIRECT_PAGES lists ${page}, but there is no such page`);
+    continue;
+  }
+  const html = read(page);
+  const canonical = extractCanonical(html);
+  if (canonical !== ORIGIN + target) {
+    fail(`${page}: canonical is "${canonical}" instead of "${ORIGIN}${target}"`);
+  }
+  for (const [label, markup] of [
+    ['lang', '<html lang="de">'],
+    ['noindex', '<meta name="robots" content="noindex, follow">'],
+    [
+      'redirect without JavaScript',
+      `<noscript><meta http-equiv="refresh" content="0; url=${target}"></noscript>`,
+    ],
+    ['link to the target', `<a href="${target}">`],
+  ]) {
+    if (!html.includes(markup)) fail(`${page}: no ${label} — expected ${markup}`);
+  }
+  for (const pathname of [`/${page}`, `/${page.replace(/\.html$/, '')}`]) {
+    if (findMatchingRule(root, pathname) !== undefined) {
+      fail(`_redirects: a rule catches ${pathname}, so ${page} is never served`);
     }
   }
 }

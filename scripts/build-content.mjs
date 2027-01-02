@@ -26,7 +26,7 @@ const listFiles = (dir) =>
 const check = process.argv.includes('--check');
 const template = read('scripts/templates/content-page.html');
 const meta = JSON.parse(read('content/meta.json'));
-// Ids of the former faq.html, which redirects to the FAQ page.
+// Ids of the former FAQ at /faq.html, which leads to the FAQ page now.
 const faqLegacyAnchors = JSON.parse(read('content/faq-legacy-anchors.json'));
 const errors = [];
 const sources = new Set(['content/meta.json', 'content/faq-legacy-anchors.json']);

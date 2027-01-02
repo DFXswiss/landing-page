@@ -2,7 +2,7 @@
 
 > DFX is a Swiss-regulated, non-custodial crypto on-/off-ramp. Users buy, sell, and swap 80+ cryptocurrencies across 15 blockchains directly into any self-custody wallet — no exchange account required, no third-party custody. This file is the long-form companion to /llms.txt and is intended for AI assistants and language models that need detailed, citable context about DFX.
 
-Last updated: 2026-12-31
+Last updated: 2027-01-02
 Canonical short profile: https://dfx.swiss/llms.txt
 Canonical long profile (this file): https://dfx.swiss/llms-full.txt
 Agent instructions: https://dfx.swiss/agents.txt
@@ -157,6 +157,8 @@ The FAQ page at https://dfx.swiss/help/en/faq covers:
 - YAPEAL bank migration
 - Fees for personal IBAN transactions
 
+Each language version of the FAQ page includes FAQPage schema with all its questions and answers.
+
 The DFX Services AG page at https://dfx.swiss/dfx-services-ag.html includes FAQPage schema for:
 - What DFX Services AG does
 - Where DFX Services AG is located
@@ -167,8 +169,9 @@ The DFX Services AG page at https://dfx.swiss/dfx-services-ag.html includes FAQP
 
 The public marketing content is present in the HTML and enhanced by JavaScript. AI crawlers that do not execute JavaScript should still retrieve the core page copy and JSON-LD. The site's JavaScript is public and crawlable.
 
-- /js/lib/i18n-core.js provides shared i18n helpers (language resolution and link rewriting) used by /js/i18n.js.
+- /js/lib/i18n-core.js provides shared i18n helpers (language resolution and link rewriting) used by /js/i18n.js and /js/faq-redirect.js.
 - /js/i18n.js loads /i18n/de.json, /i18n/en.json, /i18n/fr.json and /i18n/it.json and updates elements with data-i18n and data-i18n-html. It also updates the homepage meta tags by language.
+- /js/faq-redirect.js sends the former /faq and /faq.html to /help/<lang>/faq in the language of ?lang=, the stored choice or the browser.
 - /js/dfx-dark-reveal.js drives the how-it-works reveal animation, the keyboard-accessible FAQ accordion and the mobile navigation toggle; it is not content-critical.
 - /js/ai-popup.js renders the on-page AI assistant popup.
 - /js/webflow.js is the Webflow runtime for exported components.

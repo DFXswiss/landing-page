@@ -53,14 +53,21 @@ apart.
 - A heading's text determines its anchor. These anchors were public on
   docs.dfx.swiss and are linked from elsewhere, so every one of them has to stay.
   When you reword such a heading, put `<a id="old-anchor"></a>` in front of it.
-- The former `faq.html` redirects to `/help/de/faq`, and its anchors
-  (`/faq.html#iban-kosten`) have to stay too, in all four languages.
-  `content/faq-legacy-anchors.json` names for each of them the anchor of its heading
+- `faq.html` is no content page any more: it only leads old addresses to
+  `/help/<lang>/faq` in the language of `?lang=`, the stored choice or the browser
+  (`js/faq-redirect.js`), which a rule in `_redirects` cannot do. Put no rule for
+  `/faq` there.
+- The anchors of the former `faq.html` (`/faq.html?lang=fr#iban-kosten`) have to stay
+  too, in all four languages. `content/faq-legacy-anchors.json` names for each of them the anchor of its heading
   per language. When you reword a heading listed there, enter its new anchor; the
   generator fails while one has no heading.
+- The structured data (`FAQPage`) of the FAQ comes from `content/<lang>/faq.md` too:
+  each heading with text before the next heading is a question, that text its answer.
+  The page title and headings that only group questions are left out.
 - `npm run check:parity` compares the pages with docs.dfx.swiss as it was when its
   content moved here (`scripts/fixtures/`). It proves the move and is no gate: an
-  intended change of a text makes it fail.
+  intended change of a text makes it fail, unless it is listed with its reason in
+  `INTENDED_FAQ_CHANGES` (`scripts/check-content-parity.mjs`).
 
 ## What not to touch
 
@@ -106,6 +113,10 @@ pinned container (see below).
 - Each public page has a valid `lang` and names its own URL as canonical and
   `og:url`. On a generated page, `lang` and the hreflang alternates fit its path and
   no image comes from another host.
+- The `FAQPage` data of each FAQ page holds exactly the questions of the page, each
+  with an answer.
+- A redirect page (`REDIRECT_PAGES` in the script: `faq.html`) is not indexed, not in
+  the sitemap, and names its target as canonical and for visitors without JavaScript.
 - No file names docs.dfx.swiss, apart from `RETIRED_HOST_ALLOWED` in the script.
 
 An exception that is no longer needed fails the check too: remove it.

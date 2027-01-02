@@ -722,16 +722,17 @@ test.describe('generated legal and help pages', () => {
     });
   }
 
-  test('an anchor of the former faq.html opens its question below the navigation bar', async ({
+  test('an address of the former faq.html keeps its language and opens its question below the navigation bar', async ({
     page,
   }) => {
-    await page.goto('/faq.html#iban-kosten');
-    await expect(page).toHaveURL('/help/de/faq#iban-kosten');
+    await page.goto('/faq.html?lang=fr#iban-kosten', { waitUntil: 'commit' });
+    await expect(page).toHaveURL('/help/fr/faq#iban-kosten');
     await page.waitForFunction(visibilityRestored);
     const position = () =>
       page.evaluate(() => {
         const heading = document
-          .getElementById('entstehen-kosten-durch-die-personliche-iban')
+          .getElementById('iban-kosten')
+          .closest('h2, h3')
           .getBoundingClientRect();
         // The bar slides out on scrolling down and back in on scrolling up, so
         // its height counts, not where it is at the moment.
@@ -743,6 +744,26 @@ test.describe('generated legal and help pages', () => {
         };
       });
     await expect.poll(position).toEqual({ scrolled: true, belowNavbar: true, inViewport: true });
+    expect(await storedLang(page)).toBe('fr');
+  });
+
+  test('/faq leads to the FAQ in the stored language', async ({ page }) => {
+    await page.goto('/legal/en/imprint');
+    await page.evaluate(() => localStorage.setItem('dfx-lang', 'it'));
+    await page.goto('/faq', { waitUntil: 'commit' });
+    await expect(page).toHaveURL('/help/it/faq');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+  });
+
+  test.describe('with a German browser', () => {
+    test.use({ locale: 'de-CH' });
+
+    test('/faq leads to the German FAQ and stores no language', async ({ page }) => {
+      await page.goto('/faq', { waitUntil: 'commit' });
+      await expect(page).toHaveURL('/help/de/faq');
+      await page.waitForFunction(visibilityRestored);
+      expect(await storedLang(page)).toBeNull();
+    });
   });
 
   for (const [from, to] of [
@@ -809,6 +830,12 @@ test.describe('generated legal and help pages', () => {
 
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
+
+    test('/faq leads to the German FAQ', async ({ page }) => {
+      await page.goto('/faq', { waitUntil: 'commit' });
+      await expect(page).toHaveURL('/help/de/faq');
+      await expect(page.locator('#dfx-content')).toBeVisible();
+    });
 
     for (const [path, texts] of [
       ['/legal/en/tnc', ['Terms and Conditions', 'Process for selling cryptocurrencies']],

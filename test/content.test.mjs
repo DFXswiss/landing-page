@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   aliasesByHeading,
   createRenderer,
+  extractQuestions,
   fillTemplate,
   mapDocsLinks,
   mapDocsUrl,
   outputPath,
+  questionHeadings,
   renderPage,
   restoreDocsLinks,
   slugify,
@@ -231,6 +233,95 @@ describe('renderPage', () => {
   it('lifts the id rule of html-validate only for ids with a leading underscore', () => {
     expect(render('# T\n\n## 1. A', '{{body}}')).toContain('html-validate-disable-block valid-id');
     expect(render('# T\n\n## A', '{{body}}')).not.toContain('html-validate');
+  });
+});
+
+describe('extractQuestions', () => {
+  const createFaqRenderer = () => createRenderer({ lang: 'en', legacyAnchors: [] });
+  const extract = (markdown) => extractQuestions(createFaqRenderer().parse(markdown, {}));
+
+  it('takes each heading with the text up to the next heading, whatever its level', () => {
+    expect(extract('## A?\nOne.\n\nTwo.\n\n### B `b`? \nThree.')).toEqual([
+      { name: 'A?', answer: 'One.\nTwo.' },
+      { name: 'B b?', answer: 'Three.' },
+    ]);
+  });
+
+  it('leaves out the page title and headings that only group questions', () => {
+    const markdown =
+      '# FAQ\n\nIntroduction.\n\n## Group\n\n### A?\nYes.\n\n# Second group\n\n## B?\nNo.';
+    expect(extract(markdown).map(({ name }) => name)).toEqual(['A?', 'B?']);
+  });
+
+  it('leaves out a heading followed by nothing but an image or an anchor', () => {
+    const markdown =
+      '## A\n\n<img src="/images/docs/a.png" alt="a">\n\n<a id="old"></a>\n\n## B?\nYes.\n\n## C';
+    expect(extract(markdown)).toEqual([{ name: 'B?', answer: 'Yes.' }]);
+  });
+
+  it('turns links, emphasis, line breaks and lists into plain text', () => {
+    const markdown =
+      '## A?\n**See** [the terms](/legal/en/tnc)\nor ask.<br>Steps:\n' +
+      '1. First\n2. Second\n\nAlso:\n\n- <b>x</b> < y & z';
+    expect(extract(markdown)).toEqual([
+      {
+        name: 'A?',
+        answer: 'See the terms or ask.\nSteps:\n1. First\n2. Second\nAlso:\n- x < y & z',
+      },
+    ]);
+  });
+
+  it('fails for content it cannot turn into text instead of dropping it', () => {
+    for (const block of ['<div>Text</div>', '```\ncode\n```', '::: tip Title\nText\n:::']) {
+      expect(() => extract(`## A?\n\n${block}`)).toThrow('FAQ answer "A?"');
+    }
+  });
+
+  it('agrees with the rule applied to the generated page', () => {
+    const markdown =
+      '# FAQ\n\nIntroduction.\n\n## Group\n\n### A?\nYes.\n\n- a\n\n## B\n\n<a id="old"></a>\n\n## C & D?\n1. x';
+    const page = element(createFaqRenderer().render(markdown));
+    expect(questionHeadings(page)).toEqual(['A?', 'C & D?']);
+    expect(extract(markdown).map(({ name }) => name)).toEqual(questionHeadings(page));
+  });
+});
+
+describe('structured data', () => {
+  const texts = { title: 'FAQ', description: 'Description' };
+  const blocks = (name, markdown) =>
+    [
+      ...renderPage({
+        name,
+        lang: 'fr',
+        markdown,
+        legacyAnchors: [],
+        meta: { fr: { index: texts, [name]: texts } },
+        dictionary: {},
+        template: '{{structuredData}}',
+      }).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+    ].map(([, json]) => json);
+
+  it('gives the FAQ page its questions in the language of the page', () => {
+    const [breadcrumb, faq, ...rest] = blocks('faq', '# FAQ\n\n## A?\nUse `</script>`.');
+    expect(rest).toEqual([]);
+    expect(JSON.parse(breadcrumb)['@type']).toBe('BreadcrumbList');
+    expect(JSON.parse(faq)).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      url: 'https://dfx.swiss/help/fr/faq',
+      inLanguage: 'fr',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'A?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Use </script>.' },
+        },
+      ],
+    });
+  });
+
+  it('gives every other page its breadcrumbs only', () => {
+    expect(blocks('tnc', '# T\n\n## A?\nYes.')).toHaveLength(1);
   });
 });
 

@@ -14,10 +14,6 @@
 /privacy-policy           /legal/en/privacy                                     301
 /imprint                  /legal/en/imprint                                     301
 
-# Former FAQ page
-/faq                      /help/de/faq                                          301
-/faq.html                 /help/de/faq                                          301
-
 # Legacy language-prefixed URLs
 /de                       /                                                     301
 /en                       /                                                     301

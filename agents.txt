@@ -45,8 +45,9 @@ Robots policy: https://dfx.swiss/robots.txt
 
 ## JavaScript Files
 
-- /js/lib/i18n-core.js provides shared i18n helpers (language resolution and link rewriting) used by /js/i18n.js.
+- /js/lib/i18n-core.js provides shared i18n helpers (language resolution and link rewriting) used by /js/i18n.js and /js/faq-redirect.js.
 - /js/i18n.js loads translations from /i18n/de.json, /i18n/en.json, /i18n/fr.json, and /i18n/it.json and updates visible copy plus the homepage meta tags by language.
+- /js/faq-redirect.js sends the former /faq and /faq.html to /help/<lang>/faq in the language of ?lang=, the stored choice or the browser.
 - /js/dfx-dark-reveal.js drives the how-it-works reveal animation, the keyboard-accessible FAQ accordion and the mobile navigation toggle.
 - /js/ai-popup.js renders the on-page AI assistant popup.
 - /js/webflow.js is the exported Webflow runtime.

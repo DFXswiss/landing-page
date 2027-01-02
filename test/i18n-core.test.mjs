@@ -4,8 +4,15 @@ import { describe, expect, test } from 'vitest';
 // helpers on window.DfxI18nCore without any side effects.
 import '../js/lib/i18n-core.js';
 
-const { resolveLang, rewriteAppLink, rewriteContentLink, langFromPath, langToStore, needsHiding } =
-  window.DfxI18nCore;
+const {
+  resolveLang,
+  rewriteAppLink,
+  rewriteContentLink,
+  langFromPath,
+  langToStore,
+  needsHiding,
+  faqUrl,
+} = window.DfxI18nCore;
 
 const SUPPORTED = ['de', 'en', 'fr', 'it'];
 
@@ -147,5 +154,16 @@ describe('needsHiding', () => {
 
   test.each(['de', 'en'])('shows a page with the path language %s at once', (lang) => {
     expect(needsHiding(lang, lang, 'de')).toBe(false);
+  });
+});
+
+describe('faqUrl', () => {
+  test.each([
+    ['', '', '/help/fr/faq'],
+    ['?lang=fr', '#iban-kosten', '/help/fr/faq#iban-kosten'],
+    ['?utm_source=a%20b&lang=pt', '', '/help/fr/faq?utm_source=a+b'],
+    ['?ref=1&lang=fr&x=2', '#laender', '/help/fr/faq?ref=1&x=2#laender'],
+  ])('leads "%s" with the fragment "%s" to %s', (search, hash, expected) => {
+    expect(faqUrl('fr', search, hash)).toBe(expected);
   });
 });

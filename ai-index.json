@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-12-31",
+  "last_updated": "2027-01-02",
   "site": {
     "name": "DFX",
     "canonical_url": "https://dfx.swiss",
@@ -133,7 +133,8 @@
         "en": "https://dfx.swiss/help/en/faq",
         "fr": "https://dfx.swiss/help/fr/faq",
         "it": "https://dfx.swiss/help/it/faq"
-      }
+      },
+      "structured_data": ["FAQPage", "BreadcrumbList"]
     },
     {
       "url": "https://dfx.swiss/help/en/wallet-exit",
@@ -239,11 +240,15 @@
     "javascript": [
       {
         "path": "/js/lib/i18n-core.js",
-        "purpose": "Shared i18n helpers (language resolution and app/help/legal link rewriting) used by i18n.js."
+        "purpose": "Shared i18n helpers (language resolution and app/help/legal link rewriting) used by i18n.js and faq-redirect.js."
       },
       {
         "path": "/js/i18n.js",
         "purpose": "Loads language JSON files and applies translations to data-i18n and data-i18n-html elements, plus the homepage meta tags."
+      },
+      {
+        "path": "/js/faq-redirect.js",
+        "purpose": "Sends the former /faq and /faq.html to /help/<lang>/faq in the language of ?lang=, the stored choice or the browser."
       },
       {
         "path": "/js/dfx-dark-reveal.js",

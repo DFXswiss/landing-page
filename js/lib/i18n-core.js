@@ -1,8 +1,9 @@
 /**
- * Pure, side-effect-free language helpers shared by js/i18n.js.
+ * Pure, side-effect-free language helpers shared by js/i18n.js and
+ * js/faq-redirect.js.
  *
- * Loaded as a classic script *before* js/i18n.js so window.DfxI18nCore exists
- * when i18n.js runs. Kept free of DOM/network access so it can be unit-tested in
+ * Loaded as a classic script *before* either of them so window.DfxI18nCore exists
+ * when they run. Kept free of DOM/network access so it can be unit-tested in
  * isolation with 100% coverage (see test/i18n-core.test.mjs); the DOM and fetch
  * glue stays in js/i18n.js and is covered by the Playwright functional suite.
  */
@@ -85,6 +86,16 @@
     return pathLang === null && lang !== authoredLang;
   }
 
+  // The address of the FAQ page for a visitor of the former /faq.html: the
+  // language moves from ?lang= into the path, other parameters and the fragment
+  // stay. `search` and `hash` are those of window.location.
+  function faqUrl(lang, search, hash) {
+    var params = new URLSearchParams(search);
+    params.delete('lang');
+    var query = params.toString();
+    return '/help/' + lang + '/faq' + (query === '' ? '' : '?' + query) + hash;
+  }
+
   global.DfxI18nCore = {
     resolveLang: resolveLang,
     rewriteAppLink: rewriteAppLink,
@@ -92,5 +103,6 @@
     langFromPath: langFromPath,
     langToStore: langToStore,
     needsHiding: needsHiding,
+    faqUrl: faqUrl,
   };
 })(window);

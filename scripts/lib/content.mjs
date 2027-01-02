@@ -127,6 +127,14 @@ export function aliasesByHeading(legacyAnchors, lang, headingIds) {
 
 // --- Markdown ---------------------------------------------------------------
 
+/** Text of a heading from its inline token, as its id is made from it. */
+function headingText(inline) {
+  return inline.children
+    .filter((child) => child.type === 'text' || child.type === 'code_inline')
+    .map((child) => child.content)
+    .join('');
+}
+
 function headingPlugin(md, { lang, legacyAnchors }) {
   let aliases;
   md.core.ruler.push('dfx_heading_ids', (state) => {
@@ -134,11 +142,7 @@ function headingPlugin(md, { lang, legacyAnchors }) {
     let hasPageHeading = false;
     state.tokens.forEach((token, index) => {
       if (token.type !== 'heading_open') return;
-      const title = state.tokens[index + 1].children
-        .filter((child) => child.type === 'text' || child.type === 'code_inline')
-        .map((child) => child.content)
-        .join('');
-      token.attrSet('id', uniqueSlug(slugify(title), used));
+      token.attrSet('id', uniqueSlug(slugify(headingText(state.tokens[index + 1])), used));
       // A page has one level-1 heading; the FAQ source has a second one.
       if (token.tag === 'h1' && hasPageHeading) {
         token.tag = 'h2';
@@ -214,6 +218,95 @@ export function createRenderer({ lang, legacyAnchors }) {
     .use(containerPlugin);
 }
 
+// --- FAQ structured data ----------------------------------------------------
+
+/** Plain text of an inline token: link texts without their targets, no images. */
+function inlineText(inline) {
+  return inline.children
+    .map((child) => {
+      if (child.type === 'text' || child.type === 'code_inline') return child.content;
+      if (child.type === 'softbreak') return ' ';
+      if (child.type === 'hardbreak') return '\n';
+      if (child.type === 'html_inline') return /^<br[\s/>]/i.test(child.content) ? '\n' : '';
+      return '';
+    })
+    .join('')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line) => line !== '')
+    .join('\n');
+}
+
+/**
+ * Questions and answers of a FAQ page from its Markdown tokens. The rule: every
+ * heading but the page title is a question if text follows before the next heading;
+ * that text, one line per paragraph or list item, is the answer. A heading followed
+ * by another one at once only groups questions and is left out.
+ */
+export function extractQuestions(tokens) {
+  const questions = [];
+  let current = null;
+  let marker = '';
+  const addLine = (text) => {
+    if (current === null || text === '') return;
+    current.lines.push(marker + text);
+    marker = '';
+  };
+  tokens.forEach((token, index) => {
+    if (token.type === 'heading_open') {
+      marker = '';
+      current = { name: headingText(tokens[index + 1]).trim(), lines: [] };
+      if (token.tag !== 'h1') questions.push(current);
+    } else if (token.type === 'list_item_open') {
+      // markdown-it puts the number of an ordered item into `info`.
+      marker = token.info === '' ? '- ' : `${token.info}. `;
+    } else if (token.type === 'inline') {
+      if (tokens[index - 1].type !== 'heading_open') addLine(inlineText(token));
+    } else if (token.type === 'html_block') {
+      if (token.content.replace(/<[^>]*>/g, '').trim() !== '') {
+        throw new Error(`FAQ answer "${current?.name}": text in an HTML block is not supported`);
+      }
+    } else if (token.content !== '' || token.type.startsWith('container_')) {
+      throw new Error(`FAQ answer "${current?.name}": "${token.type}" is not supported`);
+    }
+  });
+  return questions
+    .filter(({ lines }) => lines.length > 0)
+    .map(({ name, lines }) => ({ name, answer: lines.join('\n') }));
+}
+
+/**
+ * The names the same rule yields on a generated page, read from its HTML: what
+ * check-site.mjs holds the structured data against.
+ */
+export function questionHeadings(content) {
+  const names = [];
+  let current = null;
+  for (const element of content.children) {
+    if (/^H[1-6]$/.test(element.tagName)) {
+      current = element.tagName === 'H1' ? null : element.textContent.trim();
+    } else if (current !== null && element.textContent.trim() !== '') {
+      names.push(current);
+      current = null;
+    }
+  }
+  return names;
+}
+
+function faqStructuredData({ lang, url, questions }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    url,
+    inLanguage: lang,
+    mainEntity: questions.map(({ name, answer }) => ({
+      '@type': 'Question',
+      name,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  };
+}
+
 // --- template ---------------------------------------------------------------
 
 export function escapeHtml(text) {
@@ -238,7 +331,10 @@ export function fillTemplate(template, values, dictionary) {
 
 export function renderPage({ name, lang, markdown, legacyAnchors, meta, dictionary, template }) {
   const path = urlPath(name, lang);
-  const body = createRenderer({ lang, legacyAnchors }).render(markdown);
+  const renderer = createRenderer({ lang, legacyAnchors });
+  const env = {};
+  const tokens = renderer.parse(markdown, env);
+  const body = renderer.renderer.render(tokens, renderer.options, env);
   const url = ORIGIN + path;
   const alternates = [
     ...LANGS.map((code) => [code, urlPath(name, code)]),
@@ -249,16 +345,21 @@ export function renderPage({ name, lang, markdown, legacyAnchors, meta, dictiona
     { name: meta[lang].index.title, path: urlPath('index', lang) },
     ...(name === 'index' ? [] : [{ name: meta[lang][name].title, path }]),
   ];
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: breadcrumb.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: ORIGIN + item.path,
-    })),
-  };
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumb.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        item: ORIGIN + item.path,
+      })),
+    },
+    ...(name === 'faq'
+      ? [faqStructuredData({ lang, url, questions: extractQuestions(tokens) })]
+      : []),
+  ];
   const values = {
     lang,
     title: escapeHtml(meta[lang][name].title),
@@ -270,7 +371,13 @@ export function renderPage({ name, lang, markdown, legacyAnchors, meta, dictiona
         ([code, target]) => `<link rel="alternate" hreflang="${code}" href="${ORIGIN}${target}">`,
       )
       .join('\n  '),
-    structuredData: JSON.stringify(structuredData, null, 2).replace(/</g, '\\u003c'),
+    structuredData: structuredData
+      .map(
+        (data) =>
+          '<script type="application/ld+json">\n' +
+          `${JSON.stringify(data, null, 2).replace(/</g, '\\u003c')}\n  </script>`,
+      )
+      .join('\n  '),
     // Anchors of numbered headings start with "_" on docs.dfx.swiss and must stay.
     body:
       (/<h[1-6] id="_/.test(body)

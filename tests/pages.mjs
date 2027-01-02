@@ -7,9 +7,11 @@ export const PORT = 4173;
 
 // Public, indexed pages. Left out on purpose: analytics.html (internal dashboard)
 // and dfx-services.html (excluded from the deploy and 301-redirected to /), since
-// neither is served in production; the pages generated from content/, which exist
-// once per language (see CONTENT_VIEWS and the smoke spec). Used by the smoke spec
-// and as the base of the default visual views below.
+// neither is served in production; faq.html, which shows nothing but redirects to
+// /help/<lang>/faq at once (see behavior.spec.mjs and site.spec.mjs); the pages
+// generated from content/, which exist once per language (see CONTENT_VIEWS and the
+// smoke spec). Used by the smoke spec and as the base of the default visual views
+// below.
 export const PAGES = [
   '/',
   '/dfx-toolbox.html',
