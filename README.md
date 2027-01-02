@@ -5,7 +5,9 @@ Static website for [dfx.swiss](https://dfx.swiss).
 ## Languages
 
 German (default), English, French and Italian — switched at runtime via
-`i18n/{de,en,fr,it}.json` (`?lang=` / language switcher), no separate pages.
+`i18n/{de,en,fr,it}.json` (`?lang=` / language switcher), no separate pages. Only
+the legal and help pages exist once per language, with the language in the path
+(`/legal/<lang>/…`, `/help/<lang>/…`).
 
 ## Tech stack
 

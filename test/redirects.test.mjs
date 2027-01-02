@@ -1,7 +1,9 @@
-import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { URL as NodeURL, fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
+import { resolvePagesPath } from '../scripts/lib/pages-routing.mjs';
 import {
   findMatchingRule,
   loadRedirectMatchers,
@@ -43,6 +45,41 @@ describe('_redirects: /app entry points', () => {
     const rule = findMatchingRule(root, '/app/');
     expect(rule.target).toBe('https://api.dfx.swiss/v1/app');
     expect(rule.status).toBe(301);
+  });
+});
+
+describe('_redirects: legal and help pages', () => {
+  test.each([
+    ['/terms-and-conditions', '/legal/en/tnc'],
+    ['/privacy-policy', '/legal/en/privacy'],
+    ['/imprint', '/legal/en/imprint'],
+  ])('redirects %s to %s with status 301', (source, target) => {
+    const rule = findMatchingRule(root, source);
+    expect(rule.target).toBe(target);
+    expect(rule.status).toBe(301);
+  });
+
+  const pages = ['de', 'en', 'fr', 'it'].flatMap((lang) => [
+    ...['disclaimer', 'tnc', 'privacy', 'imprint'].map((page) => `/legal/${lang}/${page}`),
+    ...['', 'faq', 'wallet-exit', 'passkey-wallet'].map((page) => `/help/${lang}/${page}`),
+  ]);
+
+  test.each(pages)('no rule catches %s', (pathname) => {
+    expect(findMatchingRule(root, pathname)).toBeUndefined();
+  });
+
+  // A rule cannot read ?lang=, so the former FAQ addresses must reach faq.html.
+  test.each(['/faq', '/faq.html'])('no rule catches %s, which serves faq.html', (pathname) => {
+    expect(findMatchingRule(root, pathname)).toBeUndefined();
+    expect(resolvePagesPath(pathname, (file) => existsSync(join(root, file)))).toEqual({
+      file: 'faq.html',
+    });
+  });
+
+  test('the legacy language prefixes still redirect to the homepage', () => {
+    for (const pathname of ['/de', '/en/', '/fr/some/page', '/it/faq']) {
+      expect(findMatchingRule(root, pathname).target).toBe('/');
+    }
   });
 });
 

@@ -4,12 +4,21 @@ import { describe, expect, test } from 'vitest';
 // helpers on window.DfxI18nCore without any side effects.
 import '../js/lib/i18n-core.js';
 
-const { resolveLang, rewriteAppLink, rewriteDocsLink } = window.DfxI18nCore;
+const {
+  resolveLang,
+  rewriteAppLink,
+  rewriteContentLink,
+  langFromPath,
+  langToStore,
+  needsHiding,
+  faqUrl,
+} = window.DfxI18nCore;
 
 const SUPPORTED = ['de', 'en', 'fr', 'it'];
 
 function resolve(overrides) {
   return resolveLang({
+    pathLang: null,
     urlLang: null,
     storedLang: null,
     navigatorLang: '',
@@ -20,7 +29,17 @@ function resolve(overrides) {
 }
 
 describe('resolveLang', () => {
-  test('prefers a supported ?lang= over everything else', () => {
+  test('prefers the language of the path over everything else', () => {
+    expect(
+      resolve({ pathLang: 'de', urlLang: 'fr', storedLang: 'it', navigatorLang: 'en-US' }),
+    ).toBe('de');
+  });
+
+  test('ignores an unsupported path language and falls through to ?lang=', () => {
+    expect(resolve({ pathLang: 'pt', urlLang: 'fr' })).toBe('fr');
+  });
+
+  test('prefers a supported ?lang= over the stored choice and the browser language', () => {
     expect(resolve({ urlLang: 'fr', storedLang: 'it', navigatorLang: 'en-US' })).toBe('fr');
   });
 
@@ -67,16 +86,84 @@ describe('rewriteAppLink', () => {
   });
 });
 
-describe('rewriteDocsLink', () => {
-  test('swaps the language segment', () => {
-    expect(rewriteDocsLink('https://docs.dfx.swiss/de/intro', 'fr')).toBe(
-      'https://docs.dfx.swiss/fr/intro',
-    );
+describe('rewriteContentLink', () => {
+  test.each([
+    ['/legal/de/tnc', '/legal/fr/tnc'],
+    ['/legal/en/tnc', '/legal/fr/tnc'],
+    ['/legal/en/tnc#fees', '/legal/fr/tnc#fees'],
+    ['/help/en/faq?ref=1', '/help/fr/faq?ref=1'],
+    ['/help/en/', '/help/fr/'],
+    ['/help/en', '/help/fr'],
+    ['https://dfx.swiss/legal/en/privacy', 'https://dfx.swiss/legal/fr/privacy'],
+  ])('swaps the language segment of %s', (href, expected) => {
+    expect(rewriteContentLink(href, 'fr')).toBe(expected);
   });
 
-  test('leaves an href without a language segment unchanged', () => {
-    expect(rewriteDocsLink('https://docs.dfx.swiss/intro', 'fr')).toBe(
-      'https://docs.dfx.swiss/intro',
-    );
+  test.each([
+    'help.html',
+    '/help.html',
+    '/legal/imprint',
+    '/images/legal/en/seal.png',
+    'https://app.dfx.swiss/help/en/faq',
+    'https://example.com/legal/en/tnc',
+  ])('leaves %s unchanged', (href) => {
+    expect(rewriteContentLink(href, 'fr')).toBe(href);
+  });
+});
+
+describe('langFromPath', () => {
+  test.each([
+    ['/legal/it/tnc', 'it'],
+    ['/legal/de/tnc.html', 'de'],
+    ['/help/fr/', 'fr'],
+    ['/help/en', 'en'],
+  ])('reads the language of %s', (pathname, expected) => {
+    expect(langFromPath(pathname, SUPPORTED)).toBe(expected);
+  });
+
+  test.each(['/', '/help.html', '/help/', '/en/legal/tnc', '/legal/english/tnc'])(
+    'returns null for %s, which carries no language segment',
+    (pathname) => {
+      expect(langFromPath(pathname, SUPPORTED)).toBeNull();
+    },
+  );
+
+  test('returns null for an unsupported language', () => {
+    expect(langFromPath('/legal/pt/tnc', SUPPORTED)).toBeNull();
+  });
+});
+
+describe('langToStore', () => {
+  test('stores the active language on a page without a path language', () => {
+    expect(langToStore(null, 'fr')).toBe('fr');
+  });
+
+  test('stores nothing when the path decides the language', () => {
+    expect(langToStore('en', 'en')).toBeNull();
+  });
+});
+
+describe('needsHiding', () => {
+  test('hides a page that still has to be translated', () => {
+    expect(needsHiding(null, 'en', 'de')).toBe(true);
+  });
+
+  test('shows a page at once in the language it is authored in', () => {
+    expect(needsHiding(null, 'de', 'de')).toBe(false);
+  });
+
+  test.each(['de', 'en'])('shows a page with the path language %s at once', (lang) => {
+    expect(needsHiding(lang, lang, 'de')).toBe(false);
+  });
+});
+
+describe('faqUrl', () => {
+  test.each([
+    ['', '', '/help/fr/faq'],
+    ['?lang=fr', '#iban-kosten', '/help/fr/faq#iban-kosten'],
+    ['?utm_source=a%20b&lang=pt', '', '/help/fr/faq?utm_source=a+b'],
+    ['?ref=1&lang=fr&x=2', '#laender', '/help/fr/faq?ref=1&x=2#laender'],
+  ])('leads "%s" with the fragment "%s" to %s', (search, hash, expected) => {
+    expect(faqUrl('fr', search, hash)).toBe(expected);
   });
 });

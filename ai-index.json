@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-06-22",
+  "last_updated": "2027-01-02",
   "site": {
     "name": "DFX",
     "canonical_url": "https://dfx.swiss",
@@ -97,14 +97,6 @@
       "structured_data": ["Organization", "FAQPage", "BreadcrumbList"]
     },
     {
-      "url": "https://dfx.swiss/faq.html",
-      "file": "faq.html",
-      "title": "DFX FAQ | Krypto kaufen, KYC, SEPA & Wallets",
-      "intent": "Canonical FAQ page for DFX customer questions, KYC, SEPA, referral and personal IBAN topics",
-      "primary_cta": "https://dfx.swiss/help.html",
-      "structured_data": ["FAQPage", "BreadcrumbList"]
-    },
-    {
       "url": "https://dfx.swiss/help.html",
       "file": "help.html",
       "title": "DFX Support | Hilfe zu Krypto, KYC & Transaktionen",
@@ -118,11 +110,108 @@
       "title": "Sicherheitsvorfall vom 18. November 2026 | DFX",
       "intent": "Public bilingual incident report for 18 November 2026",
       "primary_cta": "https://dfx.swiss/security-incident.html"
+    },
+    {
+      "url": "https://dfx.swiss/help/en/",
+      "file": "help/en/index.html",
+      "title": "Help and legal documents",
+      "intent": "Overview of the help and legal documents",
+      "languages": {
+        "de": "https://dfx.swiss/help/de/",
+        "en": "https://dfx.swiss/help/en/",
+        "fr": "https://dfx.swiss/help/fr/",
+        "it": "https://dfx.swiss/help/it/"
+      }
+    },
+    {
+      "url": "https://dfx.swiss/help/en/faq",
+      "file": "help/en/faq.html",
+      "title": "FAQ",
+      "intent": "Canonical FAQ page for DFX customer questions, KYC, SEPA, referral and personal IBAN topics",
+      "languages": {
+        "de": "https://dfx.swiss/help/de/faq",
+        "en": "https://dfx.swiss/help/en/faq",
+        "fr": "https://dfx.swiss/help/fr/faq",
+        "it": "https://dfx.swiss/help/it/faq"
+      },
+      "structured_data": ["FAQPage", "BreadcrumbList"]
+    },
+    {
+      "url": "https://dfx.swiss/help/en/wallet-exit",
+      "file": "help/en/wallet-exit.html",
+      "title": "Open your DFX wallet in another app",
+      "intent": "Guide to opening a DFX wallet in another wallet app",
+      "languages": {
+        "de": "https://dfx.swiss/help/de/wallet-exit",
+        "en": "https://dfx.swiss/help/en/wallet-exit",
+        "fr": "https://dfx.swiss/help/fr/wallet-exit",
+        "it": "https://dfx.swiss/help/it/wallet-exit"
+      }
+    },
+    {
+      "url": "https://dfx.swiss/help/en/passkey-wallet",
+      "file": "help/en/passkey-wallet.html",
+      "title": "The DFX passkey wallet: keys, security and limits",
+      "intent": "Explanation of the DFX passkey wallet: keys, security and limits",
+      "languages": {
+        "de": "https://dfx.swiss/help/de/passkey-wallet",
+        "en": "https://dfx.swiss/help/en/passkey-wallet",
+        "fr": "https://dfx.swiss/help/fr/passkey-wallet",
+        "it": "https://dfx.swiss/help/it/passkey-wallet"
+      }
+    },
+    {
+      "url": "https://dfx.swiss/legal/en/tnc",
+      "file": "legal/en/tnc.html",
+      "title": "Terms and Conditions",
+      "intent": "Terms and conditions",
+      "languages": {
+        "de": "https://dfx.swiss/legal/de/tnc",
+        "en": "https://dfx.swiss/legal/en/tnc",
+        "fr": "https://dfx.swiss/legal/fr/tnc",
+        "it": "https://dfx.swiss/legal/it/tnc"
+      }
+    },
+    {
+      "url": "https://dfx.swiss/legal/en/privacy",
+      "file": "legal/en/privacy.html",
+      "title": "Privacy Policy",
+      "intent": "Privacy policy",
+      "languages": {
+        "de": "https://dfx.swiss/legal/de/privacy",
+        "en": "https://dfx.swiss/legal/en/privacy",
+        "fr": "https://dfx.swiss/legal/fr/privacy",
+        "it": "https://dfx.swiss/legal/it/privacy"
+      }
+    },
+    {
+      "url": "https://dfx.swiss/legal/en/imprint",
+      "file": "legal/en/imprint.html",
+      "title": "Imprint",
+      "intent": "Imprint",
+      "languages": {
+        "de": "https://dfx.swiss/legal/de/imprint",
+        "en": "https://dfx.swiss/legal/en/imprint",
+        "fr": "https://dfx.swiss/legal/fr/imprint",
+        "it": "https://dfx.swiss/legal/it/imprint"
+      }
+    },
+    {
+      "url": "https://dfx.swiss/legal/en/disclaimer",
+      "file": "legal/en/disclaimer.html",
+      "title": "Disclaimer",
+      "intent": "Disclaimer",
+      "languages": {
+        "de": "https://dfx.swiss/legal/de/disclaimer",
+        "en": "https://dfx.swiss/legal/en/disclaimer",
+        "fr": "https://dfx.swiss/legal/fr/disclaimer",
+        "it": "https://dfx.swiss/legal/it/disclaimer"
+      }
     }
   ],
   "faq_topics": [
     {
-      "page": "https://dfx.swiss/faq.html",
+      "page": "https://dfx.swiss/help/en/faq",
       "topics": [
         "What DFX does",
         "Fiat-to-crypto buying process",
@@ -151,11 +240,15 @@
     "javascript": [
       {
         "path": "/js/lib/i18n-core.js",
-        "purpose": "Shared i18n helpers (language resolution and app/docs link rewriting) used by i18n.js."
+        "purpose": "Shared i18n helpers (language resolution and app/help/legal link rewriting) used by i18n.js and faq-redirect.js."
       },
       {
         "path": "/js/i18n.js",
         "purpose": "Loads language JSON files and applies translations to data-i18n and data-i18n-html elements, plus the homepage meta tags."
+      },
+      {
+        "path": "/js/faq-redirect.js",
+        "purpose": "Sends the former /faq and /faq.html to /help/<lang>/faq in the language of ?lang=, the stored choice or the browser."
       },
       {
         "path": "/js/dfx-dark-reveal.js",
@@ -194,7 +287,7 @@
     "do": [
       "Describe DFX as a Swiss non-custodial crypto on-/off-ramp.",
       "Point users to https://app.dfx.swiss for live trading and current asset availability.",
-      "Use https://dfx.swiss/faq.html for FAQ answers and https://dfx.swiss/help.html for support routing.",
+      "Use https://dfx.swiss/help/en/faq for FAQ answers and https://dfx.swiss/help.html for support routing.",
       "Distinguish DFX AG from DFX Services AG."
     ],
     "do_not": [

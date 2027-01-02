@@ -30,6 +30,9 @@ vitest.config.mjs
 .prettierrc.json
 .prettierignore
 
+# Markdown sources of the generated pages in help/ and legal/
+content/
+
 # Contributor docs (not public-facing)
 CONTRIBUTING.md
 README.md

@@ -20,7 +20,8 @@ const INCIDENT_SUPPORT_DE = 'Fragen: Support-Ticket erstellen';
 const INCIDENT_SUPPORT_EN = 'Questions: Open a support ticket';
 const INCIDENT_X_DE = 'Meldung von DFX vom 18. November 2026: DFX on X';
 const INCIDENT_X_EN = 'DFX announcement of 18 November 2026: DFX on X';
-const SUPPORT_HREF = 'https://app.dfx.swiss/support/tickets';
+// js/i18n.js adds the language of the page to every app.dfx.swiss link.
+const SUPPORT_HREF_DE = 'https://app.dfx.swiss/support/tickets?lang=de';
 
 const SHOP_FILTERS = {
   activities: ['daily', 'within7Days', 'within30Days', 'olderThan30Days', 'none'],
@@ -211,7 +212,7 @@ test.describe('client behavior', () => {
     test('shows the German h1, both sections in order, both amounts and the address in each section', async ({
       page,
     }) => {
-      await page.goto('/security-incident.html');
+      await page.goto('/security-incident.html?lang=de');
       await page.waitForFunction(visibilityRestored);
 
       await expect(page.locator('h1')).toHaveCount(1);
@@ -255,11 +256,11 @@ test.describe('client behavior', () => {
       await expect(english(page)).not.toContainText(
         'Over the next few hours we will first switch support back on, then the buy option and after that the sell option.',
       );
-      await expect(german(page).locator(`a[href="${SUPPORT_HREF}"]`)).toHaveCount(1);
-      await expect(english(page).locator(`a[href="${SUPPORT_HREF}"]`)).toHaveCount(1);
+      await expect(german(page).locator(`a[href="${SUPPORT_HREF_DE}"]`)).toHaveCount(1);
+      await expect(english(page).locator(`a[href="${SUPPORT_HREF_DE}"]`)).toHaveCount(1);
 
       const color = (locator) => locator.evaluate((node) => getComputedStyle(node).color);
-      const supportLinkColor = await color(german(page).locator(`a[href="${SUPPORT_HREF}"]`));
+      const supportLinkColor = await color(german(page).locator(`a[href="${SUPPORT_HREF_DE}"]`));
       const jumpLinkColor = await color(jumpLinks(page).filter({ hasText: 'Deutsch' }));
       expect(supportLinkColor).toBe(jumpLinkColor);
       expect(supportLinkColor).not.toBe('rgb(0, 0, 238)');
@@ -683,5 +684,175 @@ test.describe('client behavior', () => {
       await expect(page.locator('.dfx-places-map-filters')).toHaveCount(0);
       await expect(page.locator('body')).not.toContainText('map.filter_name');
     });
+  });
+});
+
+// Pages generated from content/, on every viewport: their anchors depend on the
+// height of the navigation bar and on the scroll container of the page.
+test.describe('generated legal and help pages', () => {
+  const languageLink = (page, lang) =>
+    page.locator(`.dfx-content__languages [data-lang-link="${lang}"]`);
+  const storedLang = (page) => page.evaluate(() => localStorage.getItem('dfx-lang'));
+
+  test.beforeEach(async ({ page }) => {
+    await blockExternalNoise(page);
+  });
+
+  for (const [path, anchor] of [
+    ['/help/de/faq', 'bitcoin'],
+    ['/help/de/faq', 'personliche-iban'], // "Persönliche IBAN"
+    ['/legal/en/tnc', 'fees'],
+  ]) {
+    test(`${path}#${anchor} opens with the heading visible below the navigation bar`, async ({
+      page,
+    }) => {
+      await page.goto(`${path}#${anchor}`);
+      await page.waitForFunction(visibilityRestored);
+      const position = () =>
+        page.evaluate((id) => {
+          const heading = document.getElementById(id).getBoundingClientRect();
+          const navbar = document.querySelector('.navbar').getBoundingClientRect();
+          return {
+            scrolled: window.scrollY > 0,
+            belowNavbar: heading.top >= navbar.bottom,
+            inUpperHalf: heading.bottom <= window.innerHeight / 2,
+          };
+        }, anchor);
+      await expect.poll(position).toEqual({ scrolled: true, belowNavbar: true, inUpperHalf: true });
+    });
+  }
+
+  test('an address of the former faq.html keeps its language and opens its question below the navigation bar', async ({
+    page,
+  }) => {
+    await page.goto('/faq.html?lang=fr#iban-kosten', { waitUntil: 'commit' });
+    await expect(page).toHaveURL('/help/fr/faq#iban-kosten');
+    await page.waitForFunction(visibilityRestored);
+    const position = () =>
+      page.evaluate(() => {
+        const heading = document
+          .getElementById('iban-kosten')
+          .closest('h2, h3')
+          .getBoundingClientRect();
+        // The bar slides out on scrolling down and back in on scrolling up, so
+        // its height counts, not where it is at the moment.
+        const navbar = document.querySelector('.navbar');
+        return {
+          scrolled: window.scrollY > 0,
+          belowNavbar: heading.top >= navbar.offsetHeight,
+          inViewport: heading.bottom <= window.innerHeight,
+        };
+      });
+    await expect.poll(position).toEqual({ scrolled: true, belowNavbar: true, inViewport: true });
+    expect(await storedLang(page)).toBe('fr');
+  });
+
+  test('/faq leads to the FAQ in the stored language', async ({ page }) => {
+    await page.goto('/legal/en/imprint');
+    await page.evaluate(() => localStorage.setItem('dfx-lang', 'it'));
+    await page.goto('/faq', { waitUntil: 'commit' });
+    await expect(page).toHaveURL('/help/it/faq');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+  });
+
+  test.describe('with a German browser', () => {
+    test.use({ locale: 'de-CH' });
+
+    test('/faq leads to the German FAQ and stores no language', async ({ page }) => {
+      await page.goto('/faq', { waitUntil: 'commit' });
+      await expect(page).toHaveURL('/help/de/faq');
+      await page.waitForFunction(visibilityRestored);
+      expect(await storedLang(page)).toBeNull();
+    });
+  });
+
+  for (const [from, to] of [
+    ['/legal/de/tnc', '/legal/en/tnc'],
+    ['/help/de/', '/help/en/'],
+  ]) {
+    test(`the language links of ${from} lead to the same page in the other languages`, async ({
+      page,
+    }) => {
+      await page.goto(from);
+      await page.waitForFunction(visibilityRestored);
+      for (const lang of ['de', 'en', 'fr', 'it']) {
+        const targets = await page
+          .locator(`[data-lang-link="${lang}"]`)
+          .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+        expect(targets.length).toBeGreaterThan(0);
+        expect(new Set(targets)).toEqual(new Set([from.replace('/de/', `/${lang}/`)]));
+      }
+      await expect(languageLink(page, 'de')).toHaveAttribute('aria-current', 'true');
+
+      await languageLink(page, 'en').click();
+      await page.waitForURL((url) => url.pathname === to);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(languageLink(page, 'en')).toHaveAttribute('aria-current', 'true');
+    });
+  }
+
+  test('navigation and footer are in the language of the path, whatever ?lang= says', async ({
+    page,
+  }) => {
+    await page.goto('/legal/en/privacy?lang=de');
+    await page.waitForFunction(visibilityRestored);
+    // The document is served in English; wait until i18n.js has run on top of it.
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.nav-menu [data-i18n="nav.support"]')).toHaveText(en['nav.support']);
+    await expect(page.locator('.footer [data-i18n="footer.imprint"]')).toHaveText(
+      en['footer.imprint'],
+    );
+    await expect(page.locator('.footer [data-i18n="footer.imprint"]')).toHaveAttribute(
+      'href',
+      '/legal/en/imprint',
+    );
+  });
+
+  test('viewing a page keeps the stored language, a click on a language link changes it', async ({
+    page,
+  }) => {
+    await page.goto('/?lang=it');
+    await page.waitForFunction(visibilityRestored);
+    expect(await storedLang(page)).toBe('it');
+
+    await page.goto('/legal/en/tnc');
+    await page.waitForFunction(visibilityRestored);
+    expect(await storedLang(page)).toBe('it');
+
+    await languageLink(page, 'fr').click();
+    await page.waitForURL((url) => url.pathname === '/legal/fr/tnc');
+    expect(await storedLang(page)).toBe('fr');
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('/faq leads to the German FAQ', async ({ page }) => {
+      await page.goto('/faq', { waitUntil: 'commit' });
+      await expect(page).toHaveURL('/help/de/faq');
+      await expect(page.locator('#dfx-content')).toBeVisible();
+    });
+
+    for (const [path, texts] of [
+      ['/legal/en/tnc', ['Terms and Conditions', 'Process for selling cryptocurrencies']],
+      ['/help/de/faq', ['Welche Zahlungswege akzeptiert DFX?', 'Persönliche IBAN']],
+    ]) {
+      test(`${path} shows its text, navigation and footer`, async ({ page }) => {
+        await page.goto(path);
+        const content = page.locator('#dfx-content');
+        await expect(content).toBeVisible();
+        for (const text of texts) {
+          await expect(content.getByRole('heading', { name: text, exact: true })).toBeVisible();
+        }
+        const strings = path.includes('/de/') ? de : en;
+        await expect(page.locator('.footer [data-i18n="footer.terms"]')).toHaveText(
+          strings['footer.terms'],
+        );
+      });
+    }
   });
 });

@@ -1,0 +1,138 @@
+{
+  "de": {
+    "index": {
+      "title": "Hilfe und rechtliche Dokumente",
+      "description": "Übersicht der DFX Dokumente auf Deutsch: FAQ, Anleitungen zur Wallet, AGB, Datenschutz, Haftungsausschluss und Impressum."
+    },
+    "faq": {
+      "title": "FAQ – Häufige Fragen",
+      "description": "Antworten auf häufige Fragen zu DFX: Kauf und Verkauf von Kryptowährungen, Gebühren, KYC, Banküberweisungen, Wallets und Support."
+    },
+    "wallet-exit": {
+      "title": "Deine DFX-Wallet in einer anderen App öffnen",
+      "description": "So öffnest du deine DFX-Passkey-Wallet mit den 12 Wiederherstellungswörtern in einer anderen Bitcoin-Wallet, auch ohne DFX."
+    },
+    "passkey-wallet": {
+      "title": "Die DFX-Passkey-Wallet: Schlüssel und Sicherheit",
+      "description": "Wie die DFX-Passkey-Wallet funktioniert: wo ihre Schlüssel liegen, wie sie geschützt sind und wo ihr Schutz endet."
+    },
+    "disclaimer": {
+      "title": "Haftungsausschluss",
+      "description": "Haftungsausschluss der DFX AG für die Nutzung ihrer Produkte, einschliesslich der DFX Wallet."
+    },
+    "tnc": {
+      "title": "Allgemeine Geschäftsbedingungen",
+      "description": "Allgemeine Geschäftsbedingungen der DFX AG für dfx.swiss, services.dfx.swiss, app.dfx.swiss und die Finanzdienstleistungen von DFX."
+    },
+    "privacy": {
+      "title": "Datenschutzerklärung",
+      "description": "Datenschutzerklärung der DFX AG: welche personenbezogenen Daten verarbeitet werden, zu welchem Zweck und welche Rechte du hast."
+    },
+    "imprint": {
+      "title": "Impressum",
+      "description": "Impressum der DFX AG, Bahnhofstrasse 7, 6300 Zug, Schweiz."
+    }
+  },
+  "en": {
+    "index": {
+      "title": "Help and legal documents",
+      "description": "Overview of the DFX documents in English: FAQ, wallet guides, terms and conditions, privacy policy, disclaimer and imprint."
+    },
+    "faq": {
+      "title": "FAQ – Frequently asked questions",
+      "description": "Answers to frequent questions about DFX: buying and selling cryptocurrencies, fees, KYC, bank transfers, wallets and support."
+    },
+    "wallet-exit": {
+      "title": "Open your DFX wallet in another app",
+      "description": "How to open your DFX passkey wallet with its 12 recovery words in another Bitcoin wallet, even without DFX."
+    },
+    "passkey-wallet": {
+      "title": "The DFX passkey wallet: keys and security",
+      "description": "How the DFX passkey wallet works: where its keys are kept, how they are protected and where the protection ends."
+    },
+    "disclaimer": {
+      "title": "Disclaimer",
+      "description": "Disclaimer of DFX AG for the use of its products, including the DFX Wallet."
+    },
+    "tnc": {
+      "title": "Terms and Conditions",
+      "description": "Terms and conditions of DFX AG for dfx.swiss, services.dfx.swiss, app.dfx.swiss and the financial services of DFX."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "Privacy policy of DFX AG: which personal data is processed, for what purpose and which rights you have."
+    },
+    "imprint": {
+      "title": "Imprint",
+      "description": "Imprint of DFX AG, Bahnhofstrasse 7, 6300 Zug, Switzerland."
+    }
+  },
+  "fr": {
+    "index": {
+      "title": "Aide et documents juridiques",
+      "description": "Aperçu des documents DFX en français : FAQ, guides du wallet, conditions générales, confidentialité et mentions légales."
+    },
+    "faq": {
+      "title": "FAQ – Questions fréquentes",
+      "description": "Réponses aux questions fréquentes sur DFX : achat et vente de cryptomonnaies, frais, KYC, virements bancaires, wallets et support."
+    },
+    "wallet-exit": {
+      "title": "Ouvrir votre wallet DFX dans une autre application",
+      "description": "Comment ouvrir votre wallet passkey DFX avec ses 12 mots de récupération dans un autre wallet Bitcoin, même sans DFX."
+    },
+    "passkey-wallet": {
+      "title": "Le wallet passkey de DFX : clés et sécurité",
+      "description": "Comment fonctionne le wallet passkey de DFX : où se trouvent ses clés, comment elles sont protégées et où s’arrête la protection."
+    },
+    "disclaimer": {
+      "title": "Clause de non-responsabilité",
+      "description": "Clause de non-responsabilité de DFX AG pour l’utilisation de ses produits, y compris le DFX Wallet."
+    },
+    "tnc": {
+      "title": "Termes et Conditions",
+      "description": "Conditions générales de DFX AG pour dfx.swiss, services.dfx.swiss, app.dfx.swiss et les services financiers de DFX."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Politique de confidentialité de DFX AG : quelles données personnelles sont traitées, dans quel but et quels sont vos droits."
+    },
+    "imprint": {
+      "title": "Mentions légales",
+      "description": "Mentions légales de DFX AG, Bahnhofstrasse 7, 6300 Zoug, Suisse."
+    }
+  },
+  "it": {
+    "index": {
+      "title": "Aiuto e documenti legali",
+      "description": "Panoramica dei documenti DFX in italiano: FAQ, guide al wallet, termini e condizioni, privacy, esclusione di responsabilità e impronta."
+    },
+    "faq": {
+      "title": "FAQ – Domande frequenti",
+      "description": "Risposte alle domande frequenti su DFX: acquisto e vendita di criptovalute, commissioni, KYC, bonifici bancari, wallet e supporto."
+    },
+    "wallet-exit": {
+      "title": "Aprire il wallet DFX in un’altra app",
+      "description": "Come aprire il wallet passkey di DFX con le 12 parole di recupero in un altro wallet Bitcoin, anche senza DFX."
+    },
+    "passkey-wallet": {
+      "title": "Il wallet passkey di DFX: chiavi e sicurezza",
+      "description": "Come funziona il wallet passkey di DFX: dove si trovano le chiavi, come sono protette e dove finisce la protezione."
+    },
+    "disclaimer": {
+      "title": "Esclusione di responsabilità",
+      "description": "Esclusione di responsabilità di DFX AG per l’uso dei suoi prodotti, compreso il DFX Wallet."
+    },
+    "tnc": {
+      "title": "Termini e condizioni",
+      "description": "Termini e condizioni di DFX AG per dfx.swiss, services.dfx.swiss, app.dfx.swiss e i servizi finanziari di DFX."
+    },
+    "privacy": {
+      "title": "Informativa sulla privacy",
+      "description": "Informativa sulla privacy di DFX AG: quali dati personali vengono trattati, per quale scopo e quali diritti hai."
+    },
+    "imprint": {
+      "title": "Impronta",
+      "description": "Impronta di DFX AG, Bahnhofstrasse 7, 6300 Zugo, Svizzera."
+    }
+  }
+}
